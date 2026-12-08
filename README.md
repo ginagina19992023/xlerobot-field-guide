@@ -10,7 +10,8 @@
 
 ## How to read this
 
-- **New to the robot?** Read Part I (sections 1–3) once, then follow Part II in order.
+- **New to the robot?** Read the official LeRobot tutorial once (linked in 2.4), then Part I
+  (sections 1–3), then follow Part II in order.
 - **Something is broken right now?** Go to the [symptom lookup](#15-symptom-lookup). Every row
   links to the stage where the cause is explained.
 - **Short on time?** Read [the twelve rules](#16-the-twelve-rules).
@@ -123,7 +124,7 @@ Two things in this picture cause most hardware confusion:
 |---|---|---|
 | Operating system | JetPack 6.2 (Ubuntu 22.04, CUDA 12.6) on the Jetson | NVIDIA |
 | Python environments | Two conda envs, see 2.2 | We built them |
-| LeRobot | Hugging Face's robot-learning library: talks to the servos, records datasets, trains policies. Ours: version 0.6.2, commit `22bd7a2f`, with patches | Upstream, patched |
+| LeRobot | Hugging Face's robot-learning library (2.4): talks to the servos, records datasets, trains policies. Ours: version 0.6.2, commit `22bd7a2f`, with patches | Upstream, patched |
 | XLeRobot + XLeVR | The robot's own code, and the web page that streams the Quest's hand positions to Python | Upstream, patched |
 | Our scripts | Port checks, measurements, safety wrapper, data checks | This repo, `scripts/` |
 | Control dashboard | One web page on the Jetson to check, record, train and test. Build your own; a starter is in `starter-dashboard/` | Section 3 |
@@ -156,6 +157,87 @@ LeRobot needs Python 3.12, but NVIDIA only publishes CUDA-enabled torch for the 
 
 The cloud GPU never talks to the robot directly. The Hub is the hand-over point in both
 directions.
+
+### 2.4 LeRobot: the official library and its workflow
+
+[LeRobot](https://huggingface.co/docs/lerobot) is Hugging Face's open-source library for real-world
+robot learning (code: `github.com/huggingface/lerobot`). For this robot it does four jobs:
+
+- **Talks to the hardware:** servo buses (Feetech for the SO-101 arms), cameras, leader arms and
+  other teleoperators, each behind a common `robot` / `teleop` interface.
+- **Records datasets** in one standard format, `LeRobotDataset`: joint states and actions in
+  Parquet tables, camera streams as MP4 video, and a `meta/` folder describing it all
+  ([format](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)).
+- **Trains policies:** ACT, Diffusion Policy, SmolVLA and others, all from one `lerobot-train`
+  command.
+- **Runs a trained policy on the robot** and records how it did.
+
+The official path for an SO-101 arm, from the
+[SO-101 page](https://huggingface.co/docs/lerobot/so101) and the
+[imitation-learning tutorial](https://huggingface.co/docs/lerobot/il_robots):
+
+| Official step | Command | Where it is in this guide |
+|---|---|---|
+| Find each arm's port | `lerobot-find-port` | [6.1](#61-serial-buses-never-trust-the-port-name) (ports swap; count servos instead) |
+| Give the servos IDs | `lerobot-setup-motors` | [4.2](#42-servo-ids-and-eeprom) |
+| Calibrate each arm | `lerobot-calibrate` | [7.1](#71-joint-calibration) |
+| Teleoperate | `lerobot-teleoperate` | [Stage 4](#8-stage-4--connect-the-headset-and-teleoperate) |
+| Record episodes, upload to the Hub | `lerobot-record` | [Stage 5](#9-stage-5--record-a-dataset) |
+| Look at the data | [dataset visualizer](https://huggingface.co/spaces/lerobot/visualize_dataset) | [Stage 6](#10-stage-6--check-the-data) |
+| Replay an episode | `lerobot-replay` | [12.4](#124-replay-a-demonstration-before-blaming-the-model) |
+| Train | `lerobot-train` | [Stage 7](#11-stage-7--train-a-model) |
+| Run the policy on the robot | `lerobot-rollout` | [Stage 8](#12-stage-8--run-the-model-on-the-robot) |
+
+Read the official tutorial once before this guide: it is short, and this guide assumes it. What
+this guide adds is everything the tutorial does not cover: the XLeRobot's two arms, head and
+wheels on two shared buses, a VR headset instead of a leader arm, a Jetson instead of a laptop,
+and what went wrong at each step.
+
+Three things to know about LeRobot itself:
+
+- **It changes fast.** Command names, flags and the dataset format have all changed between
+  versions. Ours was older: recording ran as `python -m lerobot.record`, `lerobot-replay` did not
+  support the XLeRobot, and running a policy went through our own runner (5.2). Read the docs for
+  the version you installed, and **pin one version for a whole data collection**.
+- **`--robot.id` names the calibration file.** Use the same id for calibrate, teleoperate, record
+  and run, or LeRobot silently loads a different file (7.1).
+- **Camera names and the task sentence become part of the dataset.** A policy expects exactly the
+  same camera names, resolutions and task text when it runs (12.3).
+
+**The XLeRobot layer.** [XLeRobot](https://xlerobot.readthedocs.io/) (code:
+`github.com/Vector-Wangel/XLeRobot`) is the robot design plus its LeRobot integration: the
+`xlerobot` robot type with two arms, head and base, and **XLeVR**, the web page that streams a
+Quest's hand and controller positions into Python. The SO-101 arm itself comes from
+`github.com/TheRobotStudio/SO-ARM100` (printed parts, bill of materials, assembly).
+
+**Where to ask.** The LeRobot Discord (linked from the LeRobot docs) and the GitHub issues of each
+project. Search the issues first: many of the problems in this guide were already reported there.
+
+### 2.5 Hugging Face: what the Hub does in this workflow
+
+[Hugging Face](https://huggingface.co) is both the company behind LeRobot and the **Hub**, a
+website that stores models and datasets as git repositories. In this workflow the Hub is the
+hand-over point between the robot and training (2.3):
+
+```
+ Jetson: lerobot-record ──push──► Hub dataset  <you>/<dataset> ──pull──► cloud GPU: lerobot-train
+ Jetson: run the policy ◄──pull── Hub model    <you>/<model>   ◄──push── checkpoints
+```
+
+| What | How it is used |
+|---|---|
+| **Account and token** | Make a token with **write** access ([tokens](https://huggingface.co/docs/hub/security-tokens)), then `hf auth login` on every machine (older versions: `huggingface-cli login`). Without a write token, recording fails at upload |
+| **Dataset repos** | `lerobot-record` uploads each dataset to `<your-user>/<name>` when it finishes. Pass `--dataset.push_to_hub=false` to keep it local. Datasets can be private |
+| **Model repos** | Training pushes checkpoints to `<your-user>/<name>` (`--policy.repo_id`); the robot pulls them. Keep several checkpoints (11.2) |
+| **Pretrained models** | Base models to fine-tune, e.g. [`lerobot/smolvla_base`](https://huggingface.co/lerobot/smolvla_base) for SmolVLA. Other people's fine-tuned XLeRobot checkpoints rarely transfer (11.3) |
+| **Dataset visualizer** | A [Space](https://huggingface.co/spaces/lerobot/visualize_dataset) that plays any Hub dataset in the browser, cameras and joint plots side by side. The quickest look at what you recorded |
+| **Local cache** | `~/.cache/huggingface/`: downloaded models and datasets, locally recorded datasets (`lerobot/<user>/<name>`) and **your calibration files** (`lerobot/calibration/`). Back up the calibration folder (7.1) |
+
+Why go through the Hub instead of copying folders: the GPU machine and the robot never need to
+reach each other, uploads resume, every dataset and checkpoint has a name and a history, and
+`lerobot-train` and the visualizer read Hub names directly. Two cautions: **a dataset name cannot
+be reused** (recording refuses an existing name), and **upload only a dataset that passed Stage 6**:
+a broken dataset on the Hub looks just as complete as a good one (10.1).
 
 ---
 

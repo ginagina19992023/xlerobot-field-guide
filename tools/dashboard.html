@@ -447,11 +447,13 @@ function renderWorkflow() {
   const machine = [
     { c: "c-blue", t: "1 · The hardware", d: "What is on the robot, how it is wired, and the words you will meet.", id: tocId(/^1\. /) },
     { c: "c-green", t: "2 · The software", d: "The layers, the two Python environments and why, where everything runs.", id: tocId(/^2\. /) },
+    { c: "c-yellow", t: "2.4 · LeRobot", d: "The official library and its workflow: find port, calibrate, teleoperate, record, train, run. Which step of this guide each one is.", id: "24-lerobot-the-official-library-and-its-workflow" },
+    { c: "c-pink", t: "2.5 · Hugging Face Hub", d: "Where datasets and models live, why the robot and the GPU meet there, and the token you need.", id: "25-hugging-face-what-the-hub-does-in-this-workflow" },
     { c: "c-orange", t: "3 · Build your own control dashboard", d: "One page on the Jetson for every stage below: the layout, the rules, and a starter you can run today.", id: DASH_ID },
   ];
   const loop = [["Record", 0], ["Verify", 1], ["Hand-over", 0], ["Train", 1], ["Collect", 0], ["Return check", 0], ["Dry run", 0], ["Trials", 1], ["Read results", 0]];
   view.innerHTML = `
-    <p class="lead">Read the three pinned notes once. Then follow the stages top to bottom: each one says what you are trying to do, which part of the control dashboard does it, how you know it worked, and what goes wrong there.</p>
+    <p class="lead">Read the pinned notes once. Then follow the stages top to bottom: each one says what you are trying to do, which part of the control dashboard does it, how you know it worked, and what goes wrong there.</p>
     <h2 class="chalk">Know the machine <small>part I</small></h2>
     <div class="machine">${machine.map(m => `<a class="note pin ${m.c}" style="--r:${tilt(m.t)}" href="#/guide/${m.id}">
       <span class="big">${esc(m.t)}</span><span class="small">${esc(m.d)}</span><span class="go">read →</span></a>`).join("")}</div>
