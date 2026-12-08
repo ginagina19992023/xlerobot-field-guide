@@ -1,0 +1,13 @@
+{
+  "_comment": "Example photos shown on a step card in the Workflow board. 'match' is the start of the step's text in README.md (markup ignored). Images live in docs/img/. tools/build.py fails if a match finds no step.",
+  "images": [
+    {"stage": "0", "match": "Set the head servos to position mode", "src": "img/head-mount.jpg",
+     "caption": "Our head pan/tilt mount. Route every lead with slack: the pan limit is set by the cable, not the mechanism."},
+    {"stage": "5", "match": "Aim the head camera", "src": "img/head-view.jpg",
+     "caption": "Our saved training view (424×240): cup slightly right of centre, both arms roughly symmetric, the far table edge visible."},
+    {"stage": "8", "match": "Read the results", "src": "img/grasp-closure.jpg",
+     "caption": "Wrist camera at the moment the gripper closes, on a good demonstration: cup centre-right, jaw coming in from the lower left, looking into the cup (tip below the rim)."},
+    {"stage": "8", "match": "Read the results", "src": "img/grasp-sheet.jpg",
+     "caption": "The closure frame of every demonstration, side by side. Consistent framing = the episodes teach one technique."}
+  ]
+}

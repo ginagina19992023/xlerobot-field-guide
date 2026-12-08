@@ -1,0 +1,673 @@
+{
+  "categories": [
+    {
+      "id": "teleop",
+      "title": "VR teleoperation",
+      "blurb": "Quest hand poses to arm commands, the head, the base, and tools to see why a motion felt wrong."
+    },
+    {
+      "id": "bus",
+      "title": "Servos, buses and hardware health",
+      "blurb": "Is every servo answering, which bus is which, and is a joint healthy."
+    },
+    {
+      "id": "measure",
+      "title": "Calibration and measurement",
+      "blurb": "Turn guesses into numbers: gripper travel, table height, kinematics."
+    },
+    {
+      "id": "camera",
+      "title": "Cameras",
+      "blurb": "Which device is which camera, and reading the depth stream."
+    },
+    {
+      "id": "env",
+      "title": "Environment and network",
+      "blurb": "Is this machine ready, are the control routes configured alike, does the hotspot work."
+    },
+    {
+      "id": "data",
+      "title": "Datasets",
+      "blurb": "Is a recording usable, and is it any good."
+    },
+    {
+      "id": "policy",
+      "title": "Running a policy",
+      "blurb": "Keep a learned policy inside safe limits on the real robot."
+    }
+  ],
+  "touch_levels": {
+    "offline": "No hardware. Safe any time.",
+    "reads": "Talks to the servos or cameras but moves nothing.",
+    "moves": "Moves part of the robot. Clear the workspace and stay at the stop.",
+    "eeprom": "Writes servo EEPROM. Settings persist across power cycles.",
+    "root": "Needs sudo and changes system networking."
+  },
+  "scripts": [
+    {
+      "file": "check_arms.py",
+      "category": "bus",
+      "touch": "reads",
+      "purpose": "Ping every servo on every serial port, report which bus is the left and which the right arm, plus voltage, temperature and load.",
+      "why": "The /dev/ttyACM numbers swap between boots. This identifies each bus by what answers on it, so crossed ports are caught before anything moves.",
+      "usage": [
+        "python check_arms.py",
+        "python check_arms.py --release   # torque off on every joint: HOLD THE ARMS"
+      ],
+      "exit": "0 when every known arm answered on all servos, 1 otherwise, so it can gate other commands.",
+      "depends": [
+        "bus_guard.py"
+      ],
+      "adapt": [
+        "Bus identity is by servo count: 8 = left (arm + head), 9 = right (arm + wheels). Change the counts if your chains differ.",
+        "LEROBOT_PYTHON points at ~/miniconda3/envs/lerobot/bin/python."
+      ],
+      "guide": [
+        "6.1",
+        "6.4"
+      ]
+    },
+    {
+      "file": "check_arms.sh",
+      "category": "bus",
+      "touch": "reads",
+      "purpose": "Wrapper that activates the conda env and runs check_arms.py.",
+      "why": "Running the wrong Python (conda base) is the most common reason the check itself fails.",
+      "usage": [
+        "./check_arms.sh"
+      ],
+      "depends": [
+        "check_arms.py"
+      ],
+      "adapt": [
+        "Assumes conda at ~/miniconda3 and an env named lerobot."
+      ],
+      "guide": [
+        "6.1",
+        "5.1"
+      ]
+    },
+    {
+      "file": "check_record_ports.py",
+      "category": "bus",
+      "touch": "reads",
+      "purpose": "Check the --robot.port1 / --robot.port2 you are about to pass to lerobot.record, or print the correct pair for right now.",
+      "why": "lerobot.record has no port guard. Crossed ports drive the left arm with the right arm's calibration (56 degrees apart at shoulder_lift on our rig).",
+      "usage": [
+        "python check_record_ports.py --print",
+        "python check_record_ports.py --port1 /dev/ttyACM0 --port2 /dev/ttyACM1"
+      ],
+      "depends": [
+        "bus_guard.py",
+        "check_arms.py"
+      ],
+      "adapt": [
+        "Same 8 / 9 servo-count rule as check_arms.py."
+      ],
+      "guide": [
+        "6.1"
+      ]
+    },
+    {
+      "file": "bus_guard.py",
+      "category": "bus",
+      "touch": "offline",
+      "purpose": "Library and CLI that refuses to open a serial bus another process already holds, and names that process.",
+      "why": "A second program on the bus crashed a recording and dropped both arms onto the table. The check asks the kernel (/proc/<pid>/fd), so it works however the other program was started.",
+      "usage": [
+        "python bus_guard.py   # who holds which port; exit 1 if anything is held",
+        "from bus_guard import require_free_buses\nrequire_free_buses([\"/dev/ttyACM0\"], who=\"my_script\")"
+      ],
+      "depends": [],
+      "adapt": [
+        "Linux only (/proc)."
+      ],
+      "guide": [
+        "6.2"
+      ]
+    },
+    {
+      "file": "joint_friction.py",
+      "category": "bus",
+      "touch": "moves",
+      "purpose": "Sweep one joint through its range at low torque, record load, current and temperature per angle, and compare the two arms.",
+      "why": "Turns 'feels stiff' into numbers. High current at low load is friction; spikes at certain angles point to a pinched cable, even resistance to the gearbox.",
+      "usage": [
+        "python joint_friction.py                   # dry run, moves nothing",
+        "python joint_friction.py --go --arm both",
+        "python joint_friction.py --go --joint wrist_flex"
+      ],
+      "depends": [
+        "bus_guard.py"
+      ],
+      "adapt": [
+        "Reads calibration from ~/.cache/huggingface/lerobot/calibration/robots/so_follower/<arm>_arm.json."
+      ],
+      "safety": "Torque limited, stays near mid-travel, aborts on load, temperature or tracking error. The arm goes limp at the end: support it.",
+      "guide": [
+        "6.4"
+      ]
+    },
+    {
+      "file": "set_servo_id.py",
+      "category": "bus",
+      "touch": "eeprom",
+      "purpose": "Give a new servo its ID. Refuses unless exactly one servo is on the bus.",
+      "why": "Replacement STS3215s ship as ID 1. Two ID-1 servos on one chain make both unreachable, and you cannot fix it in place.",
+      "usage": [
+        "python set_servo_id.py --to 3",
+        "python set_servo_id.py --to 3 --port /dev/ttyACM2"
+      ],
+      "depends": [],
+      "adapt": [],
+      "safety": "Writes only the ID register. Nothing moves. Recalibrate the arm afterwards.",
+      "guide": [
+        "4.2"
+      ]
+    },
+    {
+      "file": "safe_move_test.py",
+      "category": "bus",
+      "touch": "moves",
+      "purpose": "Move one joint of one arm in small steps at 30 % torque and log everything to CSV.",
+      "why": "Lets you check a suspect joint without risking another burnt motor.",
+      "usage": [
+        "python safe_move_test.py                       # dry run",
+        "python safe_move_test.py --go",
+        "python safe_move_test.py --go --joint elbow_flex --amplitude 60"
+      ],
+      "depends": [
+        "bus_guard.py"
+      ],
+      "adapt": [
+        "CALIBRATION points at so_follower/left_arm.json."
+      ],
+      "safety": "Sets the goal to the current position before enabling torque, gives up on heat, load or lack of progress. The arm falls when torque is released: hold it.",
+      "guide": [
+        "6.5"
+      ]
+    },
+    {
+      "file": "thermal_guard.py",
+      "category": "bus",
+      "touch": "reads",
+      "purpose": "Library: sample one servo temperature per control tick, round-robin, and report servos over a threshold below the servo's own 70 C cut-out.",
+      "why": "The first sign of our failing gearbox was the arm falling. Nothing in the control loop looked at temperature.",
+      "usage": [
+        "guard = ThermalGuard(arms)\nhot = guard.poll()   # once per control tick"
+      ],
+      "depends": [],
+      "adapt": [
+        "Import it into your own teleop loop; it expects arm objects with a bus to read from."
+      ],
+      "guide": [
+        "6.5"
+      ]
+    },
+    {
+      "file": "head_test.py",
+      "category": "bus",
+      "touch": "eeprom",
+      "purpose": "Find the head pan/tilt range with torque off (you turn it by hand), then optionally set centre, limits and position mode.",
+      "why": "Head servos shipped in velocity mode with no limits: pan would wind the camera cable round the mount, tilt would stall on its stop.",
+      "usage": [
+        "python head_test.py                # passive, torque off",
+        "python head_test.py --drive        # gentle move inside the measured range",
+        "python head_test.py --configure    # writes EEPROM",
+        "python head_test.py --recentre"
+      ],
+      "depends": [
+        "bus_guard.py"
+      ],
+      "adapt": [
+        "Head servos are IDs 7 (pan) and 8 (tilt) on the left bus."
+      ],
+      "safety": "Default mode never energises the servos. --configure writes EEPROM; see the Lock register note in the guide.",
+      "guide": [
+        "4.3",
+        "4.2"
+      ]
+    },
+    {
+      "file": "base_test.py",
+      "category": "bus",
+      "touch": "moves",
+      "purpose": "Drive the 3-omni-wheel base for 1.5 s per move at 0.05 m/s to verify directions, or spin one wheel at a time to map IDs to wheels.",
+      "why": "Our wheel order was not LeKiwi's default. A wrong order turns 'forward' into a spin, which you want to find with the wheels in the air.",
+      "usage": [
+        "python base_test.py                 # dry run",
+        "python base_test.py --identify",
+        "python base_test.py --go",
+        "python base_test.py --go --only forward"
+      ],
+      "depends": [
+        "bus_guard.py"
+      ],
+      "adapt": [
+        "WHEEL_MOUNT_DEG and WHEELS hold our measured mapping (ID 7 front-right, 8 front-left, 9 back)."
+      ],
+      "safety": "Speed hard-capped; asks you to confirm the wheels are lifted.",
+      "guide": [
+        "4.3"
+      ]
+    },
+    {
+      "file": "base_watchdog.py",
+      "category": "bus",
+      "touch": "reads",
+      "purpose": "Separate process that zeroes the wheels when the teleop process dies without cleaning up.",
+      "why": "Wheel velocity is latched in the servo. After a crash or kill -9 the base kept rolling.",
+      "usage": [
+        "setsid python base_watchdog.py > /tmp/base_watchdog.log 2>&1 &",
+        "python base_watchdog.py --once   # stop the wheels now"
+      ],
+      "depends": [
+        "bus_guard.py"
+      ],
+      "adapt": [
+        "Watches for a process named vr_teleop and its heartbeat file. Point it at your own teleop process."
+      ],
+      "guide": [
+        "14.4"
+      ]
+    },
+    {
+      "file": "gripper_range.py",
+      "category": "measure",
+      "touch": "moves",
+      "purpose": "Command the gripper to a series of angles and read back where the jaw actually ends up.",
+      "why": "Upstream's hardcoded open/close values used a third of our jaw's travel, and 'closed' stopped half open. Redo after any gripper change.",
+      "usage": [
+        "python gripper_range.py --arm right",
+        "python gripper_range.py --arm right --read-only"
+      ],
+      "depends": [
+        "check_record_ports.py",
+        "quiet.py"
+      ],
+      "adapt": [
+        "Calibration file robots/xlerobot/xlerobot_arms_only.json; LEROBOT_PYTHON path."
+      ],
+      "safety": "Moves the gripper joint only.",
+      "guide": [
+        "8.6",
+        "13"
+      ]
+    },
+    {
+      "file": "measure_table.py",
+      "category": "measure",
+      "touch": "reads",
+      "purpose": "Torque off, you rest the gripper tip on the table by hand, it reads the joints and computes the table height in the arm's own frame.",
+      "why": "Driving down until the table stops you makes a position-mode servo push into it. Measuring by hand gives the real floor for the workspace limit.",
+      "usage": [
+        "python measure_table.py --arm left --port /dev/ttyACM1",
+        "python measure_table.py --arm right --port <port> --pivot   # measure gripper length"
+      ],
+      "depends": [
+        "arm_kinematics.py",
+        "bus_guard.py",
+        "teleop_config.py"
+      ],
+      "adapt": [
+        "Expects ~/XLeRobot/software/src (for SO101Kinematics) and so_follower calibration files. Redo after any gripper change."
+      ],
+      "safety": "Never enables torque. Not while teleop runs.",
+      "guide": [
+        "7.2",
+        "13"
+      ]
+    },
+    {
+      "file": "arm_kinematics.py",
+      "category": "measure",
+      "touch": "offline",
+      "purpose": "One consistent joint-to-Cartesian mapping for the SO-101, with a round-trip self-test.",
+      "why": "Upstream SO101Kinematics FK and IK are not inverses: the elbow comes back with the opposite sign plus 32.35 degrees, up to 196 mm of error. Every FK-based number was wrong.",
+      "usage": [
+        "python arm_kinematics.py   # self-test over the workspace"
+      ],
+      "depends": [],
+      "adapt": [
+        "Imports SO101Kinematics from the XLeRobot source tree."
+      ],
+      "guide": [
+        "7.3"
+      ]
+    },
+    {
+      "file": "teleop_config.py",
+      "category": "measure",
+      "touch": "offline",
+      "purpose": "Load and safely write back the workspace envelope in configs/teleop_safety.yaml, with hard bounds a config file cannot exceed.",
+      "why": "A typo like 2.35 instead of 0.235 must not produce an arm that drives into its own stop. Broken config falls back to the safe default.",
+      "usage": [
+        "python teleop_config.py   # print the effective envelope and any warnings"
+      ],
+      "depends": [],
+      "adapt": [
+        "Reads ../configs/teleop_safety.yaml. The numbers in it are for our table and arms."
+      ],
+      "guide": [
+        "7.2",
+        "8.5"
+      ]
+    },
+    {
+      "file": "identify_cameras.py",
+      "category": "camera",
+      "touch": "moves",
+      "purpose": "Rotate one wrist_roll about 15 degrees and see which camera image changes, to tell left and right wrist cameras apart.",
+      "why": "Both wrist cameras report the same USB serial, so udev cannot tell them apart. Guessing from what is in frame is unreliable.",
+      "usage": [
+        "python identify_cameras.py",
+        "python identify_cameras.py --arm right --degrees 20"
+      ],
+      "depends": [],
+      "adapt": [
+        "LEROBOT_PY defaults to ~/miniconda3/envs/lerobot/bin/python; set XLEROBOT_PY to use another env.",
+        "_BYPATH holds the Jetson's USB controller path (platform-3610000.usb)."
+      ],
+      "safety": "One joint, about 15 degrees, restored afterwards.",
+      "guide": [
+        "6.3"
+      ]
+    },
+    {
+      "file": "camera_view.py",
+      "category": "camera",
+      "touch": "reads",
+      "purpose": "Show all cameras in one Tk window, depth colourised; or list what is plugged in.",
+      "why": "opencv-python-headless (a LeRobot dependency) has no GUI, so cv2.imshow does not work.",
+      "usage": [
+        "python camera_view.py",
+        "python camera_view.py --list",
+        "python camera_view.py --only depth"
+      ],
+      "depends": [
+        "v4l2_depth.py"
+      ],
+      "adapt": [
+        "Camera map uses our /dev/v4l/by-path ports."
+      ],
+      "safety": "Holds every camera while open: close it before recording.",
+      "guide": [
+        "6.3"
+      ]
+    },
+    {
+      "file": "v4l2_depth.py",
+      "category": "camera",
+      "touch": "reads",
+      "purpose": "Read the Orbbec Gemini 335 Z16 depth stream with raw V4L2 ioctl and mmap. ctypes and numpy only.",
+      "why": "OpenCV refuses to open a node that offers only a 16-bit format, and no vendor SDK is needed.",
+      "usage": [
+        "python v4l2_depth.py",
+        "from v4l2_depth import DepthCamera\nwith DepthCamera(\"/dev/video4\") as cam:\n    frame = cam.read()   # uint16 millimetres"
+      ],
+      "depends": [],
+      "adapt": [
+        "The depth node number varies; find it with v4l2-ctl --list-devices."
+      ],
+      "guide": [
+        "6.3"
+      ]
+    },
+    {
+      "file": "preflight.py",
+      "category": "env",
+      "touch": "offline",
+      "purpose": "Before a session: check Python, packages, serial-port permissions, calibration files, XLeVR install and disk space. Touches no hardware.",
+      "why": "Most lost sessions started with an environment problem that only showed up once the arms were powered.",
+      "usage": [
+        "python preflight.py"
+      ],
+      "exit": "0 with no FAIL, 1 otherwise. WARNs are allowed.",
+      "depends": [],
+      "adapt": [
+        "Looks for ~/XLeRobot/XLeVR and the HF calibration cache."
+      ],
+      "guide": [
+        "9",
+        "5.1"
+      ]
+    },
+    {
+      "file": "robot_profile.py",
+      "category": "env",
+      "touch": "offline",
+      "purpose": "Single definition of robot id, use_degrees and max_relative_target, checked against both control routes.",
+      "why": "Teleop ran in degrees while recording ran in normalised units, and recording had no motion cap. That is how a re-home struck a bystander.",
+      "usage": [
+        "python robot_profile.py   # exit 1 if the routes disagree"
+      ],
+      "depends": [],
+      "adapt": [
+        "ROBOT_ID, USE_DEGREES and MAX_RELATIVE_TARGET are ours. The route checks name our scripts."
+      ],
+      "guide": [
+        "9.4",
+        "14.1"
+      ]
+    },
+    {
+      "file": "quiet.py",
+      "category": "env",
+      "touch": "offline",
+      "purpose": "Import first to silence the torchcodec fallback warning LeRobot prints on every command on this Jetson.",
+      "why": "torchcodec needs CUDA 13 libraries the Jetson does not have; pyav is the working fallback. Constant warnings train people to skip warnings.",
+      "usage": [
+        "import quiet  # noqa: F401"
+      ],
+      "depends": [],
+      "adapt": [],
+      "guide": [
+        "5.2"
+      ]
+    },
+    {
+      "file": "verify_dataset.py",
+      "category": "data",
+      "touch": "offline",
+      "purpose": "Open a dataset the way training would and say exactly what is wrong: missing parquet footer, frame count mismatch, missing metadata, arms that never moved.",
+      "why": "A killed recording leaves a folder that looks complete. One also passed every check while the arms had not moved at all.",
+      "usage": [
+        "python verify_dataset.py --repo-id <user>/<dataset>",
+        "python verify_dataset.py --all --json"
+      ],
+      "depends": [
+        "quiet.py"
+      ],
+      "adapt": [
+        "Reads the HF cache under ~/.cache/huggingface/lerobot; LEROBOT_PYTHON path."
+      ],
+      "guide": [
+        "10.1"
+      ]
+    },
+    {
+      "file": "clamp_report.py",
+      "category": "data",
+      "touch": "offline",
+      "purpose": "From a recording log, how many frames were clamped by the workspace envelope, where, and where to place the object so they are not.",
+      "why": "Above 10 % clamped, an episode teaches the policy to push into a limit. The per-event percentage scrolls past unseen inside a headset.",
+      "usage": [
+        "python clamp_report.py",
+        "python clamp_report.py --log <record.log>",
+        "python clamp_report.py --envelope"
+      ],
+      "depends": [
+        "teleop_config.py"
+      ],
+      "adapt": [
+        "Looks for logs named /tmp/robot_job_record-*.log (our dashboard's naming) and parses our clamp log lines."
+      ],
+      "guide": [
+        "10.2",
+        "8.5"
+      ]
+    },
+    {
+      "file": "quality_gate.py",
+      "category": "data",
+      "touch": "offline",
+      "purpose": "Check the last N episodes while you are still recording, report problems and pause on severe ones. Never edits data.",
+      "why": "Checking after a full batch meant problems were found only when the whole batch was already wasted.",
+      "usage": [
+        "python quality_gate.py",
+        "python quality_gate.py --root <dataset dir> --window 10"
+      ],
+      "depends": [],
+      "adapt": [
+        "Defaults to the newest dataset in the HF cache and our log naming."
+      ],
+      "guide": [
+        "9.6"
+      ]
+    },
+    {
+      "file": "safe_replay.py",
+      "category": "data",
+      "touch": "moves",
+      "purpose": "Replay a recorded episode on the robot at a fraction of recorded speed, open loop, interruptible.",
+      "why": "lerobot-replay does not support xlerobot. Replaying an episode through the same pipeline is also the cleanest test of whether a policy failure is geometry or learning.",
+      "usage": [
+        "python safe_replay.py --root <dataset dir>             # analyse only",
+        "python safe_replay.py --root <dataset dir> --go --speed 0.1",
+        "python safe_replay.py --root <dataset dir> --go --episode 3 --approach"
+      ],
+      "depends": [],
+      "adapt": [
+        "--calib-id defaults to xlerobot_arms_only; pass your calibration id.",
+        "Pass --root or --repo-id for your dataset."
+      ],
+      "safety": "Refuses one-arm replay of a two-arm episode unless forced, caps per-tick steps and the starting gap. It cannot see obstacles.",
+      "guide": [
+        "12.4"
+      ]
+    },
+    {
+      "file": "policy_safety.py",
+      "category": "policy",
+      "touch": "offline",
+      "purpose": "Safety wrapper between a policy and the motors: reject NaN/inf/absurd values, mask base and head, clamp to calibrated limits and the workspace via FK, cap steps, reject stale inferences. Has a self-test.",
+      "why": "A policy emits joint targets and never passes through the teleop Cartesian clamps, and in degrees mode the bus has no position bound. This is the only line of defence.",
+      "usage": [
+        "from policy_safety import PolicySafetyFilter",
+        "python policy_safety.py --measure-steps <dataset dir>   # derive per-joint step caps from your own demonstrations"
+      ],
+      "depends": [
+        "arm_kinematics.py",
+        "teleop_config.py"
+      ],
+      "adapt": [
+        "CALIB names the calibration file to read joint limits from.",
+        "MEASURED_STEP_CAP_DEG holds step caps measured on our demonstrations; re-measure yours with --measure-steps."
+      ],
+      "guide": [
+        "12.2",
+        "12.6"
+      ]
+    },
+    {
+      "file": "vr_teleop.py",
+      "category": "teleop",
+      "touch": "moves",
+      "purpose": "VR teleoperation: XLeVR controller poses to arm commands, with rate limiting, workspace clamping, smoothing, deadman and signal-loss handling. Also drives head and base from the thumbsticks.",
+      "why": "The practice route where the safety and comfort fixes were developed: anchored mapping, anti-windup, speed-based jump guard, ports found by servo count.",
+      "usage": [
+        "python vr_teleop.py --auto-ports --scale 0.6 --max-step 0.020 --panel-port 8780",
+        "python vr_teleop.py --auto-ports --head-only",
+        "python vr_teleop.py --dry-run"
+      ],
+      "safety": "Both arms power up and go to home at start. Connect the headset first, clear 1 m. Stopping cuts torque and the arms drop.",
+      "depends": [
+        "arm_kinematics.py",
+        "bus_guard.py",
+        "head_modes.py",
+        "teleop_config.py",
+        "teleop_panel.py",
+        "thermal_guard.py",
+        "vr_extras.py"
+      ],
+      "adapt": [
+        "Needs XLeVR and its certificate (section 8.1)."
+      ],
+      "guide": [
+        "8.2",
+        "8.5"
+      ]
+    },
+    {
+      "file": "head_modes.py",
+      "category": "teleop",
+      "touch": "moves",
+      "purpose": "Head control modes for teleop: MANUAL (thumbstick), VR_FOLLOW (headset yaw/pitch), WORKSPACE_LOCK (hold still).",
+      "why": "Turning your head in the headset did nothing; but a head that follows the operator during recording makes the global camera useless. Modes make the choice explicit.",
+      "usage": [
+        "import head_modes   # used by vr_teleop.py"
+      ],
+      "guide": [
+        "8.2"
+      ],
+      "depends": []
+    },
+    {
+      "file": "vr_extras.py",
+      "category": "teleop",
+      "touch": "moves",
+      "purpose": "Thumbstick control for the base wheels (left stick) and the head (right stick), written through the port handler the arm already owns.",
+      "why": "Opening a bus a second time to reach the head or wheels corrupts packets; this reuses the existing handle.",
+      "usage": [
+        "import vr_extras   # used by vr_teleop.py and head_aim.py"
+      ],
+      "adapt": [
+        "Head IDs 7/8 on the left bus, wheel IDs 7/8/9 on the right bus."
+      ],
+      "guide": [
+        "4.3"
+      ],
+      "depends": []
+    },
+    {
+      "file": "teleop_panel.py",
+      "category": "teleop",
+      "touch": "reads",
+      "purpose": "Workspace and head panel on port 8780: shows which limit (table floor, reach, box) is clamping the arm right now, and edits limits.",
+      "why": "Through a headset the z floor, the reach limit and a tracking dropout all feel identical. The panel shows the same numbers the controller enforces.",
+      "usage": [
+        "python teleop_panel.py      # standalone, config only",
+        "# started automatically by vr_teleop.py --panel-port 8780"
+      ],
+      "depends": [
+        "teleop_config.py"
+      ],
+      "guide": [
+        "8.5"
+      ]
+    },
+    {
+      "file": "head_aim.py",
+      "category": "teleop",
+      "touch": "moves",
+      "purpose": "Aims the head camera and leaves torque on, without starting teleop; saves and restores named presets.",
+      "why": "Teleop released the head on exit, so it drooped and the next recording locked in whatever gravity left. The head pose is in every frame.",
+      "usage": [
+        "python head_aim.py --read",
+        "python head_aim.py --pan 2100 --tilt 1950",
+        "python head_aim.py --save-preset my-view",
+        "python head_aim.py --preset my-view"
+      ],
+      "depends": [
+        "bus_guard.py",
+        "vr_extras.py"
+      ],
+      "adapt": [
+        "Presets are saved to configs/head_presets.json."
+      ],
+      "guide": [
+        "9"
+      ]
+    }
+  ]
+}

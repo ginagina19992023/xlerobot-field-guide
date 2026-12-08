@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XLeRobot dashboard</title>
+<style>
+  :root { --bg:#1d2421; --card:#26302b; --line:#3a463f; --ink:#e9efe9; --dim:#9fb0a6; --ok:#5fd38d; --warn:#f2c14e; --bad:#ff6b6b; --accent:#7cc4ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:5; display:flex; gap:12px; align-items:center; padding:10px 16px; background:#151b18; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0 auto 0 0; }
+  #estop { background:var(--bad); color:#fff; border:0; border-radius:8px; padding:10px 22px; font-weight:700; font-size:16px; cursor:pointer; letter-spacing:.04em; }
+  #estop:active { transform:scale(.97); }
+  input { background:#0f1412; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 8px; width:180px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,38%); gap:16px; padding:16px; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+  section h2 { font-size:15px; margin:0 0 2px; }
+  .hint { color:var(--dim); font-size:13px; margin:0 0 10px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  button.cmd { background:#33413a; color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:7px 11px; cursor:pointer; font:inherit; }
+  button.cmd:hover { border-color:var(--accent); }
+  button.cmd.bus::after { content:" ⚡"; color:var(--warn); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .lights { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; }
+  .light { background:#1f2824; border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:13px; }
+  .light b { display:block; font-size:13px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:1px; }
+  .ok .dot { background:var(--ok); } .warn .dot { background:var(--warn); } .bad .dot { background:var(--bad); }
+  .muted { color:var(--dim); }
+  code, pre { font:12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { background:#0f1412; border:1px solid var(--line); border-radius:8px; padding:10px; margin:0; max-height:58vh; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td { padding:4px 6px; border-top:1px solid var(--line); vertical-align:top; }
+  tr.sel td { background:#2f3c35; }
+  tr { cursor:pointer; }
+  .small { font-size:12px; }
+  #msg { min-height:20px; font-size:13px; }
+  #msg.err { color:var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>XLeRobot dashboard</h1>
+  <label class="small muted">token <input id="token" type="password" autocomplete="off" translate="no"></label>
+  <button id="estop" title="Stop every job, then run the e-stop command">E-STOP</button>
+</header>
+<main>
+  <div id="left">
+    <div id="msg"></div>
+    <div id="sections"></div>
+  </div>
+  <div id="right">
+    <section>
+      <h2>Jobs</h2>
+      <p class="hint">Started from this page. Click one to see its output.</p>
+      <table id="jobs"><tbody></tbody></table>
+    </section>
+    <section>
+      <h2>Output <span id="outname" class="muted small"></span></h2>
+      <div class="row" style="margin-bottom:8px"><button class="cmd" id="stopjob" disabled>Stop this job</button></div>
+      <pre id="out" translate="no">Pick a job.</pre>
+    </section>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const tokenEl = $('#token');
+tokenEl.value = new URLSearchParams(location.search).get('token') || localStorage.getItem('xle-token') || '';
+tokenEl.addEventListener('change', () => { localStorage.setItem('xle-token', tokenEl.value.trim()); boot(); });
+if (tokenEl.value) localStorage.setItem('xle-token', tokenEl.value);
+
+let COMMANDS = null, STATUS = null, current = null;
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'X-Auth-Token': tokenEl.value.trim(), 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({ error: 'bad response' }));
+  if (r.status === 401) throw new Error('Token missing or wrong: paste the token the server printed.');
+  return data;
+}
+
+function say(text, err) { const m = $('#msg'); m.textContent = text || ''; m.className = err ? 'err' : ''; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+function ago(t) { const s = Math.round(Date.now()/1000 - t); return s < 60 ? s + 's' : Math.round(s/60) + 'm'; }
+
+function light(cls, title, detail) {
+  return `<div class="light ${cls}"><b><span class="dot"></span>${esc(title)}</b><span class="muted" translate="no">${esc(detail)}</span></div>`;
+}
+
+function statusLights(s) {
+  const out = [];
+  const mine = new Set(s.jobs.filter(j => !j.ended).map(j => j.pid));
+  if (!s.serial.length) out.push(light('bad', 'No servo ports', 'plug in both bus adapters and power the robot'));
+  else if (s.serial.length < 2) out.push(light('warn', 'Only one servo port', s.serial[0].path));
+  for (const d of s.serial) {
+    const foreign = d.held_by.filter(h => !mine.has(h.pid));
+    if (foreign.length) out.push(light('bad', d.path + ' busy', 'held by ' + foreign.map(h => h.pid + ' ' + h.cmd).join('; ')));
+    else if (d.held_by.length) out.push(light('warn', d.path, 'in use by a job from this page'));
+    else out.push(light('ok', d.path, 'free'));
+  }
+  out.push(light(s.cameras.length >= 3 ? 'ok' : s.cameras.length ? 'warn' : 'bad', s.cameras.length + ' camera(s)',
+    s.cameras.map(c => c.path.split('/').pop().replace('-video-index0', '') + (c.held_by.length ? ' (busy)' : '')).join(', ') || 'none found'));
+  const y = s.system;
+  out.push(light(y.disk_free_gb > 20 ? 'ok' : y.disk_free_gb > 5 ? 'warn' : 'bad', 'Disk ' + y.disk_free_gb + ' GB free', 'recording needs room'));
+  out.push(light(y.mem_available_gb > 1.5 ? 'ok' : 'warn', 'Memory ' + y.mem_available_gb + ' / ' + y.mem_total_gb + ' GB', 'available / total'));
+  if (y.max_temp_c != null) out.push(light(y.max_temp_c < 75 ? 'ok' : y.max_temp_c < 85 ? 'warn' : 'bad', 'Temp ' + y.max_temp_c.toFixed(0) + ' °C', 'hottest sensor'));
+  return out.join('');
+}
+
+function renderSections() {
+  const host = $('#sections');
+  host.innerHTML = '';
+  for (const sec of COMMANDS.sections) {
+    const el = document.createElement('section');
+    const cmds = Object.entries(COMMANDS.commands).filter(([, c]) => c.section === sec.key);
+    el.innerHTML = `<h2>${esc(sec.title)}</h2><p class="hint">${esc(sec.hint || '')}</p>` +
+      (sec.key === 'status' ? '<div class="lights" id="lights" style="margin-bottom:10px"></div>' : '') +
+      '<div class="row"></div>';
+    const row = el.querySelector('.row');
+    if (!cmds.length) row.innerHTML = '<span class="muted small">No commands yet: add them to commands.json.</span>';
+    for (const [key, c] of cmds) {
+      const b = document.createElement('button');
+      b.className = 'cmd' + (c.bus ? ' bus' : '');
+      b.textContent = c.label;
+      b.title = (c.help ? c.help + '\n\n' : '') + c.argv + (c.bus ? '\n\n⚡ uses the servo bus' : '');
+      b.dataset.key = key;
+      b.onclick = () => run(key, c);
+      row.appendChild(b);
+    }
+    host.appendChild(el);
+  }
+  if (!COMMANDS.has_estop_command) say('No "estop" command configured: E-STOP will only stop jobs started here.', true);
+}
+
+async function run(key, c) {
+  if (c.bus && !confirm(`"${c.label}" talks to the servos. Arms clear and supported?`)) return;
+  try {
+    const r = await api('/api/run', { key });
+    if (r.error) return say(r.error + (r.held ? ': ' + r.held.map(d => d.path).join(', ') : ''), true);
+    say('Started ' + c.label);
+    current = r.job.id;
+    refresh();
+  } catch (e) { say(e.message, true); }
+}
+
+function renderJobs(jobs) {
+  const tb = $('#jobs tbody');
+  tb.innerHTML = jobs.map(j => {
+    const state = j.ended == null ? '<span style="color:var(--warn)">running</span>'
+      : j.returncode === 0 ? '<span style="color:var(--ok)">done</span>' : `<span style="color:var(--bad)">exit ${j.returncode}</span>`;
+    return `<tr data-id="${j.id}" class="${j.id === current ? 'sel' : ''}"><td>${esc(j.label)}</td><td>${state}</td><td class="muted">${ago(j.started)}</td></tr>`;
+  }).join('') || '<tr><td class="muted">No jobs yet.</td></tr>';
+  tb.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { current = tr.dataset.id; refresh(); });
+}
+
+async function refreshLog() {
+  const job = STATUS && STATUS.jobs.find(j => j.id === current);
+  $('#stopjob').disabled = !job || job.ended != null;
+  if (!current) return;
+  const r = await api('/api/log?id=' + encodeURIComponent(current));
+  if (r.lines) {
+    const pre = $('#out'), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 20;
+    pre.textContent = r.lines.join('\n') || '(no output yet)';
+    if (atEnd) pre.scrollTop = pre.scrollHeight;
+    $('#outname').textContent = job ? job.label : '';
+  }
+}
+
+async function refresh() {
+  try {
+    STATUS = await api('/api/status');
+    const l = $('#lights'); if (l) l.innerHTML = statusLights(STATUS);
+    renderJobs(STATUS.jobs);
+    const busBusy = STATUS.jobs.some(j => j.bus && j.ended == null);
+    document.querySelectorAll('button.cmd.bus').forEach(b => b.disabled = busBusy);
+    await refreshLog();
+  } catch (e) { say(e.message, true); }
+}
+
+$('#stopjob').onclick = async () => { if (current) { await api('/api/stop', { id: current }); refresh(); } };
+$('#estop').onclick = async () => {
+  try {
+    const r = await api('/api/estop', {});
+    say('E-STOP: stopped ' + r.stopped.length + ' job(s)' + (r.estop_command ? ', e-stop command exit ' + r.estop_command.returncode : ''), !!(r.estop_command && r.estop_command.returncode));
+    if (r.estop_command) { $('#out').textContent = r.estop_command.output; $('#outname').textContent = 'e-stop command'; current = null; }
+    refresh();
+  } catch (e) { say(e.message, true); }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.shiftKey) $('#estop').click(); });
+
+async function boot() {
+  if (!tokenEl.value.trim()) return say('Paste the token the server printed when it started.', true);
+  try {
+    COMMANDS = await api('/api/commands');
+    say('');
+    renderSections();
+    refresh();
+  } catch (e) { say(e.message, true); }
+}
+boot();
+setInterval(() => COMMANDS && refresh(), 2000);
+</script>
+</body>
+</html>

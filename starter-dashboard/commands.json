@@ -1,0 +1,166 @@
+{
+  "sections": [
+    {
+      "key": "status",
+      "title": "1 · Robot status",
+      "hint": "Everything here must be green before you touch the robot."
+    },
+    {
+      "key": "workspace",
+      "title": "2 · Workspace & calibration",
+      "hint": "Cameras, head aim, table height. Re-check after anything moves."
+    },
+    {
+      "key": "record",
+      "title": "3 · Record",
+      "hint": "One program per bus. Stop recording before you run anything else here."
+    },
+    {
+      "key": "data",
+      "title": "4 · Check data",
+      "hint": "Verify every dataset before you train on it."
+    },
+    {
+      "key": "train",
+      "title": "5 · Train",
+      "hint": "Training usually runs elsewhere. Add your own launch command here."
+    },
+    {
+      "key": "run",
+      "title": "6 · Run model",
+      "hint": "Safety wrapper first, then the policy."
+    },
+    {
+      "key": "advanced",
+      "title": "7 · Troubleshooting",
+      "hint": "Use when something in section 1 is red."
+    }
+  ],
+  "commands": {
+    "check_arms": {
+      "label": "Check both arms (read only)",
+      "section": "status",
+      "argv": [
+        "{python}",
+        "scripts/check_arms.py"
+      ],
+      "bus": true,
+      "help": "Finds the two buses by servo count (8 = left, 9 = right) and reads every servo."
+    },
+    "preflight": {
+      "label": "Preflight",
+      "section": "status",
+      "argv": [
+        "{python}",
+        "scripts/preflight.py"
+      ],
+      "bus": false,
+      "help": "Python, packages, port permissions, calibration files and disk. Touches no hardware."
+    },
+    "record_ports": {
+      "label": "Print record ports",
+      "section": "status",
+      "argv": [
+        "{python}",
+        "scripts/check_record_ports.py",
+        "--print"
+      ],
+      "bus": false,
+      "help": "Shows which port is which arm, for your record command."
+    },
+    "identify_cameras": {
+      "label": "Identify cameras",
+      "section": "workspace",
+      "argv": [
+        "{python}",
+        "scripts/identify_cameras.py"
+      ],
+      "bus": true,
+      "help": "Moves a wrist slightly to tell the wrist cameras apart. Clear the workspace first."
+    },
+    "head_read": {
+      "label": "Read head position",
+      "section": "workspace",
+      "argv": [
+        "{python}",
+        "scripts/head_aim.py",
+        "--read"
+      ],
+      "bus": true
+    },
+    "head_list": {
+      "label": "List head presets",
+      "section": "workspace",
+      "argv": [
+        "{python}",
+        "scripts/head_aim.py",
+        "--list"
+      ],
+      "bus": false
+    },
+    "verify_all": {
+      "label": "Verify all local datasets",
+      "section": "data",
+      "argv": [
+        "{python}",
+        "scripts/verify_dataset.py",
+        "--all"
+      ],
+      "bus": false,
+      "help": "Frames, timestamps and video lengths agree. Run before every training job."
+    },
+    "quality_gate": {
+      "label": "Quality gate on last recording",
+      "section": "data",
+      "argv": [
+        "{python}",
+        "scripts/quality_gate.py"
+      ],
+      "bus": false
+    },
+    "gpu_check": {
+      "label": "Check CUDA is visible",
+      "section": "train",
+      "argv": [
+        "{python}",
+        "-c",
+        "import torch; print('cuda:', torch.cuda.is_available())"
+      ],
+      "bus": false,
+      "help": "Must say True in the environment you train in."
+    },
+    "policy_safety_help": {
+      "label": "Policy safety: usage",
+      "section": "run",
+      "argv": [
+        "{python}",
+        "scripts/policy_safety.py"
+      ],
+      "bus": false
+    },
+    "usb_list": {
+      "label": "List USB devices",
+      "section": "advanced",
+      "argv": [
+        "lsusb"
+      ],
+      "bus": false
+    },
+    "dmesg_tail": {
+      "label": "Kernel messages (USB / serial)",
+      "section": "advanced",
+      "argv": [
+        "sh",
+        "-c",
+        "dmesg 2>/dev/null | grep -iE 'tty|usb|cdc' | tail -40 || echo 'dmesg needs sudo on this system'"
+      ],
+      "bus": false
+    }
+  },
+  "estop": {
+    "argv": [
+      "{python}",
+      "starter-dashboard/torque_off.py"
+    ]
+  }
+}

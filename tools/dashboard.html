@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XLeRobot Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* Generated from tools/dashboard.html by tools/build.py. Edit the template, not docs/index.html. */
+:root {
+  --board: #263a30;
+  --board-2: #1f3128;
+  --chalk: #f3f1e7;
+  --chalk-dim: #c9cfc4;
+  --chalk-yellow: #f6e58d;
+  --chalk-pink: #f8b4c4;
+  --chalk-blue: #a8d8f0;
+  --frame: #7a5230;
+  --frame-dark: #4e3119;
+  --ink: #26231f;
+  --ink-soft: #4b463d;
+  --note-yellow: #fff3a6;
+  --note-pink: #ffc9d6;
+  --note-blue: #c6e6fb;
+  --note-green: #cdeec0;
+  --note-orange: #ffd3a1;
+  --note-purple: #e0d0fb;
+  --paper: #fdfbf4;
+  --rule: #d9e6f2;
+  --hand: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
+  --chalkfont: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --read: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--frame-dark);
+  color: var(--chalk);
+  font-family: var(--hand);
+  font-size: 18px;
+}
+.frame {
+  margin: 14px;
+  min-height: calc(100vh - 28px);
+  border: 16px solid var(--frame);
+  border-image: linear-gradient(135deg, #8f6238, #6a4426 40%, #94683d 70%, #5c3a1f) 1;
+  box-shadow: inset 0 0 40px rgba(0,0,0,.55), 0 6px 18px rgba(0,0,0,.5);
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(255,255,255,.06), transparent 45%),
+    radial-gradient(ellipse at 80% 60%, rgba(255,255,255,.045), transparent 50%),
+    radial-gradient(ellipse at 40% 90%, rgba(255,255,255,.035), transparent 40%),
+    linear-gradient(160deg, var(--board), var(--board-2));
+  position: relative;
+}
+.inner { max-width: 1240px; margin: 0 auto; padding: 22px 26px 70px; }
+
+/* ---------- chalk header ---------- */
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 28px; }
+h1.chalk {
+  font-family: var(--chalkfont); font-weight: 700; font-size: clamp(42px, 6vw, 68px);
+  margin: 0; line-height: .95; letter-spacing: .5px;
+  text-shadow: 0 0 1px rgba(255,255,255,.6), 1px 1px 0 rgba(255,255,255,.08);
+}
+.subtitle { font-family: var(--chalkfont); font-size: 26px; color: var(--chalk-dim); margin: 4px 0 0; }
+.tally { display: flex; gap: 22px; margin-left: auto; font-family: var(--chalkfont); }
+.tally div { text-align: center; }
+.tally b { display: block; font-size: 40px; color: var(--chalk-yellow); line-height: 1; }
+.tally span { font-size: 20px; color: var(--chalk-dim); }
+.chalkline { height: 3px; margin: 14px 0 18px; background: linear-gradient(90deg, transparent, rgba(243,241,231,.55) 8%, rgba(243,241,231,.35) 60%, transparent); border-radius: 3px; }
+
+/* ---------- search strip ---------- */
+.searchbar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--paper); color: var(--ink);
+  padding: 10px 16px; border-radius: 3px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.35);
+  transform: rotate(-.4deg);
+  position: relative;
+}
+.searchbar::before, .searchbar::after {
+  content: ""; position: absolute; top: -10px; width: 70px; height: 22px;
+  background: rgba(255, 245, 200, .65); box-shadow: 0 1px 2px rgba(0,0,0,.15);
+}
+.searchbar::before { left: 24px; transform: rotate(-5deg); }
+.searchbar::after { right: 24px; transform: rotate(4deg); }
+.searchbar label { font-family: var(--chalkfont); font-size: 26px; white-space: nowrap; color: var(--ink-soft); }
+.searchbar input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  font-family: var(--hand); font-size: 22px; color: var(--ink);
+  border-bottom: 2px dashed #b9b2a2; padding: 4px 2px;
+}
+.searchbar input:focus { border-bottom-color: #e07a5f; }
+.searchbar kbd { font-family: var(--mono); font-size: 13px; color: #8a8270; border: 1px solid #cfc7b5; border-radius: 4px; padding: 1px 6px; }
+
+/* ---------- nav: chalk labels ---------- */
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 22px 0 8px; }
+nav.tabs a {
+  font-family: var(--chalkfont); font-size: 30px; color: var(--chalk-dim); text-decoration: none;
+  padding: 0 14px 2px; border-radius: 40% 45% 42% 48% / 55% 50% 60% 45%;
+  border: 2px solid transparent;
+}
+nav.tabs a:hover { color: var(--chalk); }
+nav.tabs a[aria-current="page"] { color: var(--chalk); border-color: rgba(243,241,231,.75); }
+nav.tabs a:focus-visible { outline: 2px dashed var(--chalk-yellow); outline-offset: 2px; }
+
+.lead { font-family: var(--chalkfont); font-size: 25px; color: var(--chalk-dim); margin: 6px 0 16px; max-width: 900px; }
+h2.chalk { font-family: var(--chalkfont); font-weight: 700; font-size: 38px; margin: 34px 0 2px; }
+h2.chalk small { font-size: 24px; color: var(--chalk-dim); font-weight: 500; margin-left: 10px; }
+
+/* ---------- chips ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.chip {
+  font-family: var(--chalkfont); font-size: 22px; cursor: pointer;
+  background: transparent; color: var(--chalk-dim);
+  border: 2px dashed rgba(243,241,231,.35); border-radius: 18px; padding: 0 12px;
+}
+.chip:hover { color: var(--chalk); border-color: rgba(243,241,231,.7); }
+.chip[aria-pressed="true"] { color: var(--board); background: var(--chalk); border-style: solid; border-color: var(--chalk); }
+
+/* ---------- sticky notes ---------- */
+.notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 26px 22px; }
+.note {
+  --r: 0deg; --bg: var(--note-yellow);
+  position: relative; background: var(--bg); color: var(--ink);
+  padding: 22px 18px 16px; min-height: 150px;
+  transform: rotate(var(--r));
+  box-shadow: 0 1px 1px rgba(0,0,0,.15), 0 8px 14px -6px rgba(0,0,0,.55), inset 0 -18px 24px -22px rgba(0,0,0,.25);
+  transition: transform .18s ease, box-shadow .18s ease;
+  display: flex; flex-direction: column;
+}
+.note::before {
+  content: ""; position: absolute; top: -11px; left: 50%; width: 92px; height: 24px; margin-left: -46px;
+  background: rgba(255,255,255,.45); transform: rotate(calc(var(--r) * -2 - 2deg));
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+}
+.note.pin::before {
+  width: 18px; height: 18px; margin-left: -9px; top: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, #c0392b 60%, #7a1f16);
+  box-shadow: 1px 2px 3px rgba(0,0,0,.45);
+}
+a.note, button.note { text-decoration: none; text-align: left; font: inherit; border: none; cursor: pointer; }
+.note:hover, .note:focus-visible { transform: rotate(0deg) translateY(-3px) scale(1.015); z-index: 2; box-shadow: 0 2px 2px rgba(0,0,0,.15), 0 16px 22px -8px rgba(0,0,0,.6); }
+.note:focus-visible { outline: 3px dashed #e07a5f; outline-offset: 4px; }
+.note .tag { font-size: 15px; letter-spacing: .3px; color: var(--ink-soft); text-transform: lowercase; }
+.note .big { font-size: 22px; line-height: 1.2; margin: 4px 0 10px; }
+.note .small { font-size: 17px; line-height: 1.3; color: var(--ink-soft); }
+.note .go { margin-top: auto; padding-top: 10px; font-family: var(--chalkfont); font-size: 22px; color: #b5462c; }
+.note code, .sheet code, .modal code { font-family: var(--mono); font-size: .82em; background: rgba(0,0,0,.07); padding: 0 3px; border-radius: 3px; }
+.note strong { font-weight: normal; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: rgba(181,70,44,.6); }
+.c-yellow { --bg: var(--note-yellow); } .c-pink { --bg: var(--note-pink); } .c-blue { --bg: var(--note-blue); }
+.c-green { --bg: var(--note-green); } .c-orange { --bg: var(--note-orange); } .c-purple { --bg: var(--note-purple); }
+
+/* script notes */
+.script .file { font-family: var(--mono); font-size: 16px; font-weight: 600; word-break: break-all; }
+.touch { display: inline-block; font-size: 15px; padding: 0 8px; border-radius: 10px; background: rgba(0,0,0,.08); margin: 6px 0 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 4px 0 6px; font-family: var(--chalkfont); font-size: 22px; color: var(--chalk-dim); }
+.legend i { display: inline-block; width: 18px; height: 18px; vertical-align: -2px; margin-right: 6px; transform: rotate(-4deg); box-shadow: 0 2px 3px rgba(0,0,0,.4); }
+
+/* rules: chalk list */
+ol.chalklist { counter-reset: r; list-style: none; padding: 0; margin: 10px 0; columns: 2 420px; column-gap: 44px; }
+ol.chalklist li { counter-increment: r; break-inside: avoid; position: relative; padding: 4px 0 14px 54px; font-size: 21px; line-height: 1.35; }
+ol.chalklist li::before {
+  content: counter(r); position: absolute; left: 0; top: -4px;
+  font-family: var(--chalkfont); font-weight: 700; font-size: 40px; color: var(--chalk-yellow);
+}
+ol.chalklist code { font-family: var(--mono); font-size: .78em; color: var(--chalk-blue); }
+ol.chalklist strong { color: var(--chalk-pink); font-weight: normal; }
+
+/* checklists: index cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; align-items: start; }
+.card {
+  background: repeating-linear-gradient(#fff 0 29px, var(--rule) 29px 30px);
+  background-color: #fff; color: var(--ink);
+  padding: 46px 20px 18px; position: relative;
+  box-shadow: 0 10px 16px -8px rgba(0,0,0,.6);
+  transform: rotate(var(--r, 0deg));
+}
+.card::after { content: ""; position: absolute; left: 0; right: 0; top: 34px; border-top: 2px solid #f19a9a; }
+.card h3 { position: absolute; top: 4px; left: 20px; margin: 0; font-family: var(--chalkfont); font-size: 30px; font-weight: 700; color: #2f4f7a; }
+.card label { display: flex; gap: 10px; align-items: flex-start; font-size: 19px; line-height: 30px; cursor: pointer; }
+.card input { width: 20px; height: 20px; margin-top: 5px; accent-color: #2f7a4f; flex: none; }
+.card input:checked + span { text-decoration: line-through; text-decoration-color: #2f7a4f; color: #7d776b; }
+.card .meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 17px; color: var(--ink-soft); }
+.card button { font-family: var(--hand); font-size: 17px; background: none; border: none; color: #b5462c; cursor: pointer; padding: 0; }
+
+/* guide: paper sheet */
+.guide-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; }
+.toc {
+  position: sticky; top: 14px; background: var(--note-yellow); color: var(--ink);
+  padding: 22px 16px 14px; transform: rotate(-1deg); box-shadow: 0 8px 14px -6px rgba(0,0,0,.55);
+  max-height: calc(100vh - 40px); overflow: auto;
+}
+.toc::before { content: ""; position: absolute; top: -10px; left: 50%; margin-left: -40px; width: 80px; height: 22px; background: rgba(255,255,255,.5); }
+.toc b { font-family: var(--chalkfont); font-size: 28px; display: block; margin-bottom: 4px; }
+.toc a { display: block; color: var(--ink); text-decoration: none; font-size: 17px; padding: 2px 0; line-height: 1.25; }
+.toc a:hover { color: #b5462c; }
+.sheet {
+  background: var(--paper); color: #1f1d1a; font-family: var(--read); font-size: 16.5px; line-height: 1.62;
+  padding: 34px 44px 48px 64px; position: relative;
+  box-shadow: 0 14px 24px -10px rgba(0,0,0,.7);
+  background-image: linear-gradient(90deg, transparent 46px, #f3b1b1 46px, #f3b1b1 48px, transparent 48px);
+}
+.sheet h2, .sheet h3 { font-family: var(--chalkfont); color: #2f4f7a; line-height: 1.1; scroll-margin-top: 16px; }
+.sheet h2 { font-size: 38px; margin: 40px 0 8px; padding-top: 18px; border-top: 2px dashed #d8d0bd; }
+.sheet h3 { font-size: 29px; margin: 28px 0 4px; }
+.sheet h2:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+.sheet a { color: #1b5e9a; }
+.sheet a.scriptref { text-decoration: none; }
+.sheet a.scriptref code { background: #fff3a6; border-bottom: 1px dashed #b39b2a; }
+.sheet blockquote { margin: 14px 0; padding: 8px 16px; background: #fff7c2; border-left: 4px solid #e2c84a; }
+.sheet blockquote p { margin: 6px 0; }
+.sheet pre.code, .modal pre.code { background: #23302a; color: #e8efe6; padding: 12px 14px; border-radius: 4px; overflow: auto; font-size: 14px; line-height: 1.45; position: relative; }
+.sheet pre.code code, .modal pre.code code { background: none; padding: 0; font-size: inherit; }
+.tablewrap { overflow-x: auto; margin: 12px 0; }
+.sheet table { border-collapse: collapse; font-size: 15px; min-width: 60%; }
+.sheet th, .sheet td { border-bottom: 1px solid #e2dccd; padding: 6px 10px; text-align: left; vertical-align: top; }
+.sheet th { background: #f1ecdf; }
+.sheet .box { font-size: 1.1em; }
+.sheet li { margin: 3px 0; }
+.flash { animation: flash 1.6s ease; }
+@keyframes flash { 0%, 40% { background: #fff1a8; } 100% { background: transparent; } }
+
+/* ---------- modal (script detail) ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(10,18,14,.66); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; z-index: 20; }
+.overlay.open { display: flex; }
+.modal {
+  background: var(--bg, var(--note-yellow)); color: var(--ink); width: min(760px, 100%);
+  padding: 34px 32px 26px; position: relative; transform: rotate(-.6deg);
+  box-shadow: 0 24px 40px -10px rgba(0,0,0,.7);
+}
+.modal::before { content: ""; position: absolute; top: -12px; left: 50%; margin-left: -60px; width: 120px; height: 26px; background: rgba(255,255,255,.5); }
+.modal h3 { font-family: var(--mono); font-size: 22px; margin: 0 0 2px; word-break: break-all; }
+.modal h4 { font-family: var(--chalkfont); font-size: 27px; margin: 18px 0 2px; color: #2f4f7a; }
+.modal p, .modal li { font-size: 19px; line-height: 1.4; margin: 4px 0; }
+.modal ul { margin: 4px 0; padding-left: 22px; }
+.modal .close { position: absolute; top: 8px; right: 12px; font-family: var(--chalkfont); font-size: 34px; background: none; border: none; cursor: pointer; color: var(--ink); line-height: 1; }
+.modal .row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.modal .src { font-family: var(--hand); font-size: 19px; color: #1b5e9a; }
+.cmd { position: relative; margin: 6px 0; }
+.copy {
+  position: absolute; top: 6px; right: 6px; font-family: var(--hand); font-size: 15px;
+  background: #fff3a6; color: var(--ink); border: none; border-radius: 3px; padding: 1px 8px; cursor: pointer;
+}
+.copy:focus-visible { outline: 2px solid #e07a5f; }
+
+
+/* ---------- workflow board ---------- */
+.machine { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px 22px; margin: 8px 0 10px; }
+.loop { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; margin: 6px 0 4px; font-family: var(--chalkfont); font-size: 22px; color: var(--chalk-dim); }
+.loop span.step { display: inline-flex; align-items: center; gap: 6px; color: var(--chalk); }
+.loop span.step b { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 2px solid rgba(243,241,231,.7); border-radius: 50% 45% 52% 48%; font-size: 19px; }
+.loop span.step.hot b { border-color: var(--chalk-pink); color: var(--chalk-pink); }
+.loop i { font-style: normal; padding: 0 6px; color: var(--chalk-dim); }
+.loopnote { font-family: var(--chalkfont); font-size: 21px; color: var(--chalk-dim); margin: 0 0 18px; max-width: 980px; }
+.loopnote em { color: var(--chalk-pink); font-style: normal; }
+.flow { display: flex; flex-direction: column; }
+.stage { display: grid; grid-template-columns: 120px 1fr; gap: 10px 20px; align-items: start; }
+.stage .num { font-family: var(--chalkfont); text-align: center; color: var(--chalk-yellow); line-height: .9; padding-top: 10px; }
+.stage .num b { display: block; font-size: 70px; }
+.stage .num span { font-size: 22px; color: var(--chalk-dim); }
+.stage .note { min-height: 0; padding: 24px 24px 18px; }
+.stage .note h3 { margin: 0 0 6px; font-family: var(--chalkfont); font-size: 34px; line-height: 1; }
+.stage .note h3 a { color: var(--ink); text-decoration: none; }
+.stage .note h3 a:hover { color: #b5462c; }
+.stage .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6px 28px; }
+.stage .lbl { font-family: var(--chalkfont); font-size: 23px; color: #2f4f7a; margin: 8px 0 0; }
+.stage p { margin: 2px 0; font-size: 18px; line-height: 1.35; }
+.stage ol { margin: 2px 0; padding-left: 24px; font-size: 17px; line-height: 1.35; }
+.stage ol li { margin: 2px 0; }
+.stage .probs a { display: block; color: var(--ink); font-size: 17px; line-height: 1.3; padding: 2px 0; text-decoration: none; border-bottom: 1px dashed rgba(0,0,0,.15); }
+.stage .probs a:hover { color: #b5462c; }
+.stage .probs a small { color: var(--ink-soft); }
+.stage .more { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--chalkfont); font-size: 22px; }
+.stage .more a { color: #b5462c; text-decoration: none; }
+.stage .dash { background: rgba(255,255,255,.55); border-left: 4px solid #2f4f7a; padding: 3px 8px; margin: 6px 0 2px; font-size: 17px; }
+details.steps summary { cursor: pointer; font-family: var(--chalkfont); font-size: 23px; color: #2f4f7a; list-style: none; }
+details.steps summary::-webkit-details-marker { display: none; }
+details.steps summary::before { content: "▸ "; } details.steps[open] summary::before { content: "▾ "; }
+.arrow { font-family: var(--chalkfont); font-size: 42px; color: var(--chalk-dim); text-align: center; width: 120px; line-height: 1; margin: 6px 0; }
+@media (max-width: 860px) {
+  .stage { grid-template-columns: 1fr; }
+  .stage .num { text-align: left; padding: 0; } .stage .num b { display: inline; font-size: 44px; margin-right: 8px; }
+  .stage .cols { grid-template-columns: 1fr; }
+  .arrow { width: auto; text-align: left; padding-left: 20px; }
+}
+
+
+/* ---------- step cards ---------- */
+.stage .note:hover { transform: rotate(var(--r)); box-shadow: 0 1px 1px rgba(0,0,0,.15), 0 8px 14px -6px rgba(0,0,0,.55); }
+.stephead { display: flex; align-items: baseline; gap: 14px; margin: 14px 0 0; }
+.stephead .lbl { margin: 0; }
+.stephead .prog { font-family: var(--chalkfont); font-size: 21px; color: var(--ink-soft); }
+.stephead button { margin-left: auto; font-family: var(--hand); font-size: 15px; background: none; border: none; color: #b5462c; cursor: pointer; }
+.stepgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px 14px; margin-top: 8px; }
+.stepcard {
+  background: repeating-linear-gradient(#fff 0 25px, var(--rule) 25px 26px); background-color: #fff;
+  padding: 10px 12px 10px; position: relative; transform: rotate(var(--r, 0deg));
+  box-shadow: 0 6px 10px -6px rgba(0,0,0,.55); border-top: 3px solid #f19a9a;
+  display: flex; flex-direction: column;
+}
+.stepcard .tick { display: flex; gap: 8px; align-items: flex-start; font-size: 16px; line-height: 1.38; cursor: pointer; }
+.stepcard .tick input { width: 19px; height: 19px; margin-top: 2px; accent-color: #2f7a4f; flex: none; }
+.stepcard .tick b { font-family: var(--chalkfont); font-size: 25px; line-height: .9; color: #2f4f7a; flex: none; }
+.stepcard.done { background-color: #f3f8f1; }
+.stepcard.done .tick span { text-decoration: line-through; text-decoration-color: #2f7a4f; color: #6f6a5f; }
+.gal { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; align-items: center; }
+.thumb { position: relative; width: 66px; height: 50px; padding: 0; border: 2px solid #fff; background: #ddd; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb i { position: absolute; left: 0; right: 0; bottom: 0; font-size: 11px; font-style: normal; line-height: 14px; background: rgba(0,0,0,.55); color: #fff; text-align: center; }
+.thumb.mine i { background: rgba(47,122,79,.85); }
+.addphoto { font-family: var(--chalkfont); font-size: 19px; color: #b5462c; cursor: pointer; border: 2px dashed rgba(181,70,44,.45); padding: 0 8px; height: 50px; display: inline-flex; align-items: center; background: rgba(255,255,255,.6); }
+.addphoto:hover, .addphoto:focus-within { border-color: #b5462c; }
+.addphoto input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.privacy { font-size: 15px; color: var(--ink-soft); margin: 6px 0 0; }
+#lightbox { position: fixed; inset: 0; background: rgba(10,18,14,.8); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 30; }
+#lightbox.open { display: flex; }
+#lightbox .lb { background: var(--paper); color: var(--ink); padding: 14px 14px 12px; max-width: min(1100px, 96vw); box-shadow: 0 24px 40px -10px rgba(0,0,0,.8); transform: rotate(-.4deg); }
+#lightbox img { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto; }
+#lightbox p { margin: 10px 4px 4px; font-size: 18px; line-height: 1.35; }
+#lightbox .row { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: flex-end; font-size: 17px; }
+#lightbox .row a, #lightbox .row button { font-family: var(--hand); font-size: 17px; color: #1b5e9a; background: none; border: none; cursor: pointer; padding: 0; }
+#lightbox .row .del { color: #b5462c; }
+
+/* ---------- search results ---------- */
+.empty { font-family: var(--chalkfont); font-size: 30px; color: var(--chalk-dim); padding: 20px 0; }
+mark { background: #ffe066; color: inherit; padding: 0 1px; }
+
+footer { margin-top: 50px; font-family: var(--chalkfont); font-size: 22px; color: var(--chalk-dim); }
+footer a { color: var(--chalk); }
+.tray { position: absolute; left: 6%; right: 6%; bottom: -16px; height: 12px; background: linear-gradient(#6a4426, #3d2612); border-radius: 0 0 6px 6px; box-shadow: 0 4px 8px rgba(0,0,0,.5); }
+.tray::before { content: ""; position: absolute; left: 12%; top: -7px; width: 54px; height: 9px; background: #f7f5ee; border-radius: 3px; box-shadow: 70px 1px 0 -1px #f8c9d4, 140px 0 0 -1px #f7f0b0; }
+
+@media (max-width: 860px) {
+  .guide-wrap { grid-template-columns: 1fr; }
+  .toc { position: static; max-height: none; transform: none; }
+  .sheet { padding: 24px 18px 36px 30px; background-image: linear-gradient(90deg, transparent 18px, #f3b1b1 18px, #f3b1b1 20px, transparent 20px); }
+  .frame { margin: 0; border-width: 8px; }
+  .inner { padding: 16px 14px 60px; }
+  .tally { margin-left: 0; }
+  .searchbar { flex-wrap: wrap; }
+  .searchbar label { font-size: 22px; }
+  .searchbar kbd { display: none; }
+  .searchbar input { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .note:hover { transform: rotate(var(--r)); }
+}
+@media print {
+  body, .frame { background: #fff; color: #000; border: none; box-shadow: none; }
+  nav.tabs, .searchbar, .tray { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="inner">
+  <header class="top">
+    <div>
+      <h1 class="chalk">XLeRobot Field Guide</h1>
+      <p class="subtitle">from a box of parts to a model that runs — every step, what broke, and the fix</p>
+    </div>
+    <div class="tally" aria-label="Contents at a glance">
+      <div><b id="n-stg">0</b><span>stages</span></div>
+      <div><b id="n-sym">0</b><span>symptoms</span></div>
+      <div><b id="n-scr">0</b><span>scripts</span></div>
+      <div><b id="n-sec">0</b><span>sections</span></div>
+    </div>
+  </header>
+  <div class="chalkline" aria-hidden="true"></div>
+
+  <div class="searchbar" role="search">
+    <label for="q">What's going wrong?</label>
+    <input id="q" type="search" autocomplete="off" placeholder="e.g. arm droops, blank camera, parquet, ID 1…">
+    <kbd>/</kbd>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#/workflow" data-view="workflow">Workflow</a>
+    <a href="#/troubleshoot" data-view="troubleshoot">Troubleshoot</a>
+    <a href="#/scripts" data-view="scripts">Scripts</a>
+    <a href="#/checklists" data-view="checklists">Checklists</a>
+    <a href="#/rules" data-view="rules">The 12 rules</a>
+    <a href="#/guide" data-view="guide">Read the guide</a>
+    <a href="#/guide/3-build-your-own-control-dashboard" data-view="control">Build a dashboard</a>
+  </nav>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer>
+    Built from <a href="" id="repo-readme">README.md</a> and <a href="" id="repo-catalog">scripts/catalog.json</a>
+    by <code>tools/build.py</code>. Found something new at the robot? Add it to the guide and rebuild.
+  </footer>
+</div>
+<div class="tray" aria-hidden="true"></div>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" id="modal"></div>
+</div>
+
+<div id="lightbox" aria-hidden="true"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo"></div></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const view = $("#view");
+const NOTE_COLORS = ["c-yellow", "c-pink", "c-blue", "c-green", "c-orange", "c-purple"];
+const TOUCH_COLOR = { offline: "c-green", reads: "c-blue", moves: "c-orange", eeprom: "c-pink", root: "c-purple" };
+// A small, stable tilt per item so the board looks hand-pinned but never reshuffles.
+const tilt = (key) => { let h = 0; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6 + "deg"; };
+
+$("#n-stg").textContent = DATA.stages.length;
+$("#n-sym").textContent = DATA.symptoms.length;
+$("#n-scr").textContent = DATA.scripts.length;
+$("#n-sec").textContent = DATA.sections.length;
+$("#repo-readme").href = DATA.repo + "/blob/main/README.md";
+$("#repo-catalog").href = DATA.repo + "/blob/main/scripts/catalog.json";
+
+const areas = [...new Set(DATA.symptoms.map(s => s.area))];
+const areaColor = Object.fromEntries(areas.map((a, i) => [a, NOTE_COLORS[i % NOTE_COLORS.length]]));
+let areaFilter = null;
+let catFilter = null;
+
+/* ---------------- views ---------------- */
+
+function symptomNote(s) {
+  return `<a class="note ${areaColor[s.area]}" style="--r:${tilt(s.symptom)}" href="#/guide/${s.anchor}">
+    <span class="tag">${esc(s.area)} · §${esc(s.section)}</span>
+    <span class="big">${s.symptom_html}</span>
+    <span class="small">${s.cause_html}</span>
+    <span class="go">read the fix →</span></a>`;
+}
+
+
+const DASH_ID = (DATA.toc.find(h => /control dashboard/i.test(h.title)) || {}).id || "";
+const tocId = (re) => (DATA.toc.find(h => re.test(h.title)) || {}).id || "";
+
+function renderWorkflow() {
+  const machine = [
+    { c: "c-blue", t: "1 · The hardware", d: "What is on the robot, how it is wired, and the words you will meet.", id: tocId(/^1\. /) },
+    { c: "c-green", t: "2 · The software", d: "The layers, the two Python environments and why, where everything runs.", id: tocId(/^2\. /) },
+    { c: "c-orange", t: "3 · Build your own control dashboard", d: "One page on the Jetson for every stage below: the layout, the rules, and a starter you can run today.", id: DASH_ID },
+  ];
+  const loop = [["Record", 0], ["Verify", 1], ["Hand-over", 0], ["Train", 1], ["Collect", 0], ["Return check", 0], ["Dry run", 0], ["Trials", 1], ["Read results", 0]];
+  view.innerHTML = `
+    <p class="lead">Read the three pinned notes once. Then follow the stages top to bottom: each one says what you are trying to do, which part of the control dashboard does it, how you know it worked, and what goes wrong there.</p>
+    <h2 class="chalk">Know the machine <small>part I</small></h2>
+    <div class="machine">${machine.map(m => `<a class="note pin ${m.c}" style="--r:${tilt(m.t)}" href="#/guide/${m.id}">
+      <span class="big">${esc(m.t)}</span><span class="small">${esc(m.d)}</span><span class="go">read →</span></a>`).join("")}</div>
+    <h2 class="chalk">The loop <small>stages 5–8, as the control dashboard draws it</small></h2>
+    <div class="loop">${loop.map(([t, hot], i) => `<span class="step${hot ? " hot" : ""}"><b>${i + 1}</b>${esc(t)}</span>`).join("<i>→</i>")}</div>
+    <p class="loopnote">The pink steps are where it most often goes wrong and costs the most: <em>2</em> uneven coverage makes the model average between positions, <em>4</em> a batch that is too small is not really training, <em>8</em> the wrong speed setting cuts the actions short. When trials fail, rule out 2 before you retrain.</p>
+    <h2 class="chalk">The workflow <small>part II · stages 0–1 once, 2–8 every time</small></h2>
+    <p class="loopnote">Tick each step as you finish it. Any step can hold photos: pinned examples from our robot where we have one, and your own with <em>+ photo</em> (a shot of your wiring, your camera view, your calibration). Your ticks and photos stay in this browser on this device; nothing is uploaded.</p>
+    <div class="flow">${DATA.stages.map((st, i) => `
+      ${i ? `<div class="arrow" aria-hidden="true">↓</div>` : ""}
+      <section class="stage">
+        <div class="num"><b>${esc(st.stage)}</b><span>stage</span></div>
+        <div class="note ${NOTE_COLORS[i % NOTE_COLORS.length]}" style="--r:${(parseFloat(tilt(st.title)) / 3).toFixed(2)}deg">
+          <h3><a href="#/guide/${st.id}">${esc(st.title)}</a></h3>
+          <div class="cols">
+            <div>
+              <p class="lbl">goal</p><p>${st.goal}</p>
+              ${st.dashboard ? `<div class="dash"><b>On the dashboard:</b> ${st.dashboard}</div>` : ""}
+              <p class="lbl">done when</p><p>${st.done}</p>
+            </div>
+            <div class="probs"><p class="lbl">what goes wrong here</p>
+              ${st.problems.map(p => `<a href="#/guide/${p.id}"><small>${esc(p.num)}</small> ${esc(p.title)}</a>`).join("")}
+            </div>
+          </div>
+          ${st.steps.length ? `
+          <div class="stephead"><p class="lbl">steps</p><span class="prog" data-prog="${esc(st.stage)}"></span>
+            <button type="button" data-reset="${esc(st.stage)}">untick all</button></div>
+          <div class="stepgrid">${st.steps.map((x, j) => stepCard(st, j, x)).join("")}</div>` : ""}
+          <div class="more">
+            <a href="#/guide/${st.id}">read the whole stage →</a>
+            ${st.symptoms ? `<a href="#/troubleshoot" data-area="${esc(st.area)}">${st.symptoms} symptom${st.symptoms > 1 ? "s" : ""} on the board →</a>` : ""}
+          </div>
+        </div>
+      </section>`).join("")}
+      <div class="arrow" aria-hidden="true">↺</div>
+      <p class="loopnote">Changed a servo, the gripper or the head mount? <a style="color:var(--chalk)" href="#/guide/${tocId(/change the hardware/i)}">See what to redo</a> before the next loop.</p>
+    </div>`;
+  view.querySelectorAll("[data-area]").forEach(a => a.addEventListener("click", () => { areaFilter = a.dataset.area; }));
+  bindStepCards();
+}
+
+
+/* ---------------- step cards: ticks in localStorage, photos in IndexedDB ---------------- */
+
+const STEP_TICK = k => "xfg-step-" + k;
+const stepId = (st, j) => `s${st.stage}-${j}`;
+let photoUrls = [];   // object URLs for the thumbnails currently drawn; revoked on redraw
+
+function stepCard(st, j, text) {
+  const k = stepId(st, j), done = localStorage.getItem(STEP_TICK(k)) === "1";
+  const ex = (st.images && st.images[j]) || [];
+  return `<div class="stepcard${done ? " done" : ""}" data-step="${k}" data-stage="${esc(st.stage)}" style="--r:${(parseFloat(tilt(k)) / 2).toFixed(2)}deg">
+    <label class="tick"><input type="checkbox" ${done ? "checked" : ""}><b>${j + 1}</b><span>${text}</span></label>
+    <div class="gal">
+      ${ex.map(im => `<button type="button" class="thumb" data-src="${esc(im.src)}" data-cap="${esc(im.caption)}" title="example from our robot"><img src="${esc(im.src)}" alt="" loading="lazy"><i>example</i></button>`).join("")}
+      <span class="mine-slot"></span>
+      <label class="addphoto" title="Add your own photo of this step">+ photo<input type="file" accept="image/*" multiple></label>
+    </div>
+  </div>`;
+}
+
+let dbPromise = null;
+function photoDb() {
+  if (!dbPromise) dbPromise = new Promise((res, rej) => {
+    if (!("indexedDB" in window)) return rej(new Error("this browser cannot store photos"));
+    const r = indexedDB.open("xfg-photos", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id", autoIncrement: true }).createIndex("step", "step");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbPromise;
+}
+async function dbDo(mode, fn) {
+  const d = await photoDb();
+  return new Promise((res, rej) => {
+    const tx = d.transaction("photos", mode), req = fn(tx.objectStore("photos"));
+    tx.oncomplete = () => res(req && req.result);
+    tx.onerror = tx.onabort = () => rej(tx.error || new Error("storage failed"));
+  });
+}
+const photosFor = step => dbDo("readonly", s => s.index("step").getAll(step));
+const savePhoto = rec => dbDo("readwrite", s => s.add(rec));
+const deletePhoto = id => dbDo("readwrite", s => s.delete(id));
+
+// Shrink before storing: a phone photo is 3-8 MB, 1600 px JPEG is ~300 KB and still readable.
+async function shrink(file) {
+  let src;
+  try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch { src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
+  const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(b => res(b || file), "image/jpeg", 0.85));
+}
+
+async function drawMine(card) {
+  const slot = card.querySelector(".mine-slot");
+  let list = [];
+  try { list = await photosFor(card.dataset.step); } catch { return; }
+  slot.innerHTML = list.map(p => {
+    const u = URL.createObjectURL(p.blob); photoUrls.push(u);
+    return `<button type="button" class="thumb mine" data-id="${p.id}" data-src="${u}" data-cap="${esc(p.name || "")}" title="your photo"><img src="${u}" alt=""><i>yours</i></button>`;
+  }).join("");
+}
+
+function updateProgress(stage) {
+  const cards = [...view.querySelectorAll(`.stepcard[data-stage="${stage}"]`)];
+  const done = cards.filter(c => c.classList.contains("done")).length;
+  const el = view.querySelector(`[data-prog="${stage}"]`);
+  if (el) el.textContent = `${done} of ${cards.length} done`;
+}
+
+function bindStepCards() {
+  photoUrls.forEach(u => URL.revokeObjectURL(u)); photoUrls = [];
+  const stages = new Set();
+  view.querySelectorAll(".stepcard").forEach(card => {
+    const k = card.dataset.step; stages.add(card.dataset.stage);
+    card.querySelector(".tick input").onchange = e => {
+      localStorage.setItem(STEP_TICK(k), e.target.checked ? "1" : "0");
+      card.classList.toggle("done", e.target.checked); updateProgress(card.dataset.stage);
+    };
+    card.querySelector(".addphoto input").onchange = async e => {
+      const files = [...e.target.files]; e.target.value = "";
+      for (const f of files) {
+        try { await savePhoto({ step: k, blob: await shrink(f), name: f.name, added: Date.now() }); }
+        catch (err) { alert("Could not keep that photo in this browser: " + (err && err.message || err)); break; }
+      }
+      drawMine(card);
+    };
+    card.querySelector(".gal").onclick = e => { const t = e.target.closest(".thumb"); if (t) openPhoto(t, card); };
+    drawMine(card);
+  });
+  stages.forEach(updateProgress);
+  view.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
+    view.querySelectorAll(`.stepcard[data-stage="${b.dataset.reset}"]`).forEach(c => {
+      localStorage.removeItem(STEP_TICK(c.dataset.step)); c.classList.remove("done"); c.querySelector(".tick input").checked = false;
+    });
+    updateProgress(b.dataset.reset);
+  });
+}
+
+const lightbox = $("#lightbox");
+function openPhoto(t, card) {
+  const mine = t.classList.contains("mine");
+  const box = $(".lb", lightbox);
+  box.innerHTML = `<img src="${t.dataset.src}" alt="">
+    <p>${mine ? "Your photo" + (t.dataset.cap ? ` · ${esc(t.dataset.cap)}` : "") + " — kept in this browser only." : esc(t.dataset.cap) + " <i>(example from our robot)</i>"}</p>
+    <div class="row">
+      ${mine ? `<a href="${t.dataset.src}" download="${esc(card.dataset.step)}-${esc(t.dataset.cap || "photo.jpg")}">download</a><button type="button" class="del">delete</button>` : ""}
+      <button type="button" class="shut">close</button></div>`;
+  lightbox.classList.add("open"); lightbox.setAttribute("aria-hidden", "false");
+  $(".shut", box).onclick = closePhoto; $(".shut", box).focus();
+  const del = $(".del", box);
+  if (del) del.onclick = async () => { if (!confirm("Delete this photo from this browser?")) return; await deletePhoto(+t.dataset.id); closePhoto(); drawMine(card); };
+}
+function closePhoto() { lightbox.classList.remove("open"); lightbox.setAttribute("aria-hidden", "true"); }
+lightbox.addEventListener("click", e => { if (e.target === lightbox) closePhoto(); });
+
+function renderTroubleshoot() {
+  const list = areaFilter ? DATA.symptoms.filter(s => s.area === areaFilter) : DATA.symptoms;
+  view.innerHTML = `
+    <p class="lead">Find the note that matches what you see. Each one says the most likely cause and opens the part of the guide with the fix.</p>
+    <div class="chips" role="group" aria-label="Filter by area">
+      <button class="chip" aria-pressed="${!areaFilter}" data-area="">everything</button>
+      ${areas.map(a => `<button class="chip" aria-pressed="${areaFilter === a}" data-area="${esc(a)}">${esc(a.toLowerCase())}</button>`).join("")}
+    </div>
+    <div class="notes">${list.map(symptomNote).join("")}</div>`;
+  view.querySelectorAll(".chip").forEach(b => b.onclick = () => { areaFilter = b.dataset.area || null; renderTroubleshoot(); });
+}
+
+function scriptNote(s) {
+  return `<button class="note script ${TOUCH_COLOR[s.touch]}" style="--r:${tilt(s.file)}" data-script="${esc(s.file)}">
+    <span class="file" translate="no">${esc(s.file)}</span>
+    <span><span class="touch">${esc(DATA.touch_labels[s.touch])}</span></span>
+    <span class="small" style="margin-top:6px">${esc(s.purpose)}</span>
+    <span class="go">details →</span></button>`;
+}
+
+function renderScripts(open) {
+  const cats = catFilter ? DATA.categories.filter(c => c.id === catFilter) : DATA.categories;
+  view.innerHTML = `
+    <p class="lead">Tools copied from a working rig. They are not a package: paths, servo IDs and dataset names are ours. Each note says what to change before you run it.</p>
+    <div class="legend">${Object.entries(DATA.touch_labels).map(([k, v]) => `<span><i class="${TOUCH_COLOR[k]}" style="background:var(--bg)"></i>${esc(v.toLowerCase())}</span>`).join("")}</div>
+    <div class="chips" role="group" aria-label="Filter by kind">
+      <button class="chip" aria-pressed="${!catFilter}" data-cat="">all</button>
+      ${DATA.categories.map(c => `<button class="chip" aria-pressed="${catFilter === c.id}" data-cat="${c.id}">${esc(c.title.toLowerCase())}</button>`).join("")}
+    </div>
+    ${cats.map(c => `
+      <h2 class="chalk">${esc(c.title)} <small>${esc(c.blurb)}</small></h2>
+      <div class="notes">${DATA.scripts.filter(s => s.category === c.id).map(scriptNote).join("")}</div>`).join("")}`;
+  view.querySelectorAll(".chip").forEach(b => b.onclick = () => { catFilter = b.dataset.cat || null; renderScripts(); });
+  bindScriptNotes();
+  if (open) openScript(open);
+}
+
+function bindScriptNotes(root = view) {
+  root.querySelectorAll("[data-script]").forEach(b => b.onclick = () => { location.hash = "#/scripts/" + b.dataset.script; });
+}
+
+function storeKey(i) { return "xfg-checklist-" + i; }
+
+function renderChecklists() {
+  view.innerHTML = `
+    <p class="lead">Tick as you go. Ticks are kept in this browser until you clear a card.</p>
+    <div class="cards">${DATA.checklists.map((c, i) => {
+      const saved = JSON.parse(localStorage.getItem(storeKey(i)) || "[]");
+      return `<section class="card" style="--r:${tilt(c.title)}" data-card="${i}">
+        <h3>${esc(c.title)}</h3>
+        ${c.items.map((it, j) => `<label><input type="checkbox" data-j="${j}" ${saved.includes(j) ? "checked" : ""}><span>${it}</span></label>`).join("")}
+        <div class="meta"><span class="count"></span><button type="button">clear card</button></div>
+      </section>`; }).join("")}</div>`;
+  view.querySelectorAll(".card").forEach(card => {
+    const i = card.dataset.card;
+    const boxes = [...card.querySelectorAll("input")];
+    const update = () => {
+      const on = boxes.filter(b => b.checked).map(b => +b.dataset.j);
+      localStorage.setItem(storeKey(i), JSON.stringify(on));
+      card.querySelector(".count").textContent = `${on.length} of ${boxes.length} done`;
+    };
+    boxes.forEach(b => b.onchange = update);
+    card.querySelector("button").onclick = () => { boxes.forEach(b => b.checked = false); update(); };
+    update();
+  });
+}
+
+function renderRules() {
+  view.innerHTML = `
+    <p class="lead">If you read nothing else. Every one of these cost us a session, a motor, or worse.</p>
+    <ol class="chalklist">${DATA.rules.map(r => `<li>${r}</li>`).join("")}</ol>`;
+}
+
+function renderGuide(anchor) {
+  view.innerHTML = `
+    <div class="guide-wrap">
+      <aside class="toc" aria-label="Guide contents"><b>contents</b>
+        ${DATA.toc.filter(h => h.title !== "Contents").map(h => `<a href="#/guide/${h.id}">${esc(h.title)}</a>`).join("")}
+      </aside>
+      <article class="sheet">${DATA.guide_html}</article>
+    </div>`;
+  if (anchor) {
+    const el = document.getElementById(decodeURIComponent(anchor));
+    if (el) {
+      // Jump, don't glide; then re-aim once web fonts have settled the layout.
+      const go = () => el.scrollIntoView({ behavior: "instant", block: "start" });
+      go(); document.fonts && document.fonts.ready.then(go);
+      el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700);
+    }
+  } else window.scrollTo(0, 0);
+}
+
+/* ---------------- script detail ---------------- */
+
+const overlay = $("#overlay"), modal = $("#modal");
+let lastFocus = null;
+
+function openScript(file) {
+  const s = DATA.scripts.find(x => x.file === file);
+  if (!s) return;
+  lastFocus = document.activeElement;
+  modal.className = "modal " + TOUCH_COLOR[s.touch];
+  modal.innerHTML = `
+    <button class="close" aria-label="Close">×</button>
+    <h3 id="m-title" translate="no">${esc(s.file)}</h3>
+    <div class="row"><span class="touch">${esc(DATA.touch_labels[s.touch])}</span>
+      <span class="small">${esc(DATA.touch_levels[s.touch])}</span></div>
+    <p style="margin-top:12px">${esc(s.purpose)}</p>
+    <h4>why it exists</h4><p>${esc(s.why)}</p>
+    <h4>how to run it</h4>
+    ${s.usage.map(u => `<div class="cmd"><pre class="code"><code translate="no">${esc(u)}</code></pre><button class="copy" data-copy="${esc(u.replace(/\s+#.*$/gm, ""))}">copy</button></div>`).join("")}
+    ${s.exit ? `<h4>exit code</h4><p>${esc(s.exit)}</p>` : ""}
+    ${s.safety ? `<h4>safety</h4><p>${esc(s.safety)}</p>` : ""}
+    ${s.adapt && s.adapt.length ? `<h4>adapt before use</h4><ul>${s.adapt.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+    ${s.depends && s.depends.length ? `<h4>needs</h4><p>${s.depends.map(d => `<a href="#/scripts/${esc(d)}"><code translate="no">${esc(d)}</code></a>`).join(", ")}</p>` : ""}
+    <div class="row" style="margin-top:16px">
+      ${s.guide_links.map(g => `<a class="src" href="#/guide/${g.id}">guide §${esc(g.num)}</a>`).join("")}
+      <a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">source on GitHub ↗</a>
+    </div>`;
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+  $(".close", modal).onclick = closeScript;
+  modal.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "copied"; }
+    catch { b.textContent = "select & copy"; }
+    setTimeout(() => b.textContent = "copy", 1400);
+  });
+  $(".close", modal).focus();
+}
+
+function closeScript() {
+  if (!overlay.classList.contains("open")) return;
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  if (location.hash.startsWith("#/scripts/")) history.replaceState(null, "", baseHash);
+  if (lastFocus) lastFocus.focus();
+}
+overlay.addEventListener("click", e => { if (e.target === overlay) closeScript(); });
+
+/* ---------------- search ---------------- */
+
+const q = $("#q");
+function hl(text, terms) {
+  let out = esc(text);
+  for (const t of terms) if (t.length > 1) out = out.replace(new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>");
+  return out;
+}
+function plain(h) { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; }
+
+function renderSearch(term) {
+  const terms = term.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = text => { const t = text.toLowerCase(); return terms.every(x => t.includes(x)); };
+  const sym = DATA.symptoms.filter(s => hit(plain(s.symptom_html) + " " + plain(s.cause_html) + " " + s.area));
+  const scr = DATA.scripts.filter(s => hit([s.file, s.purpose, s.why, (s.adapt || []).join(" "), s.usage.join(" ")].join(" ")));
+  const sec = DATA.sections.filter(s => hit(s.title + " " + s.text));
+  const snippet = (text) => {
+    const t = text.toLowerCase(); const at = Math.max(0, t.indexOf(terms[0]) - 70);
+    return (at ? "…" : "") + text.slice(at, at + 190) + "…";
+  };
+  view.innerHTML = `
+    <p class="lead">Results for “${esc(term)}” — clear the box to go back.</p>
+    ${sym.length ? `<h2 class="chalk">Symptoms <small>${sym.length}</small></h2><div class="notes">${sym.map(symptomNote).join("")}</div>` : ""}
+    ${scr.length ? `<h2 class="chalk">Scripts <small>${scr.length}</small></h2><div class="notes">${scr.map(scriptNote).join("")}</div>` : ""}
+    ${sec.length ? `<h2 class="chalk">In the guide <small>${sec.length}</small></h2><div class="notes">${sec.slice(0, 30).map(s => `
+      <a class="note pin c-yellow" style="--r:${tilt(s.id)}" href="#/guide/${s.id}">
+        <span class="big">${hl(s.title, terms)}</span><span class="small">${hl(snippet(s.text), terms)}</span>
+        <span class="go">open →</span></a>`).join("")}</div>` : ""}
+    ${!sym.length && !scr.length && !sec.length ? `<p class="empty">Nothing on the board for that. Try fewer or different words.</p>` : ""}`;
+  bindScriptNotes();
+}
+
+let searchTimer;
+q.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    const term = q.value.trim();
+    if (term) { renderSearch(term); markTab(null); } else route();
+  }, 120);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== q && !overlay.classList.contains("open")) { e.preventDefault(); q.focus(); }
+  if (e.key === "Escape" && lightbox.classList.contains("open")) { closePhoto(); return; }
+  if (e.key === "Escape") { if (overlay.classList.contains("open")) closeScript(); else if (document.activeElement === q && q.value) { q.value = ""; route(); } }
+});
+
+/* ---------------- routing ---------------- */
+
+function markTab(name) {
+  document.querySelectorAll("nav.tabs a").forEach(a => {
+    if (a.dataset.view === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
+
+let current = null;
+let baseHash = "#/scripts";   // the view a script note was opened from; closing returns there
+function route() {
+  const [, name = "workflow", ...rest] = location.hash.replace(/^#/, "").split("/");
+  const arg = rest.join("/");
+  if (q.value.trim() && name !== "guide" && !(name === "scripts" && arg)) { renderSearch(q.value.trim()); return; }
+  if (name === "scripts" && arg) {
+    // Open the note over whatever is on the board; only draw the scripts view on a direct link.
+    if (current === null) { renderScripts(); current = "scripts"; baseHash = "#/scripts"; markTab("scripts"); }
+    openScript(decodeURIComponent(arg));
+    return;
+  }
+  closeScript();
+  if (name === "guide" && q.value) q.value = "";
+  const views = { workflow: renderWorkflow, troubleshoot: renderTroubleshoot, scripts: () => renderScripts(), checklists: renderChecklists, rules: renderRules, guide: () => renderGuide(arg) };
+  (views[name] || renderWorkflow)();
+  current = name;
+  baseHash = location.hash && !location.hash.startsWith("#/guide/") ? location.hash : "#/" + name;
+  markTab(views[name] ? name : "workflow");
+  if (name !== "guide") window.scrollTo(0, 0);
+}
+// Picking a tab means "leave the search": clear it so the tab actually shows.
+document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", () => {
+  if (q.value) { q.value = ""; if (location.hash === a.getAttribute("href")) route(); }
+}));
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

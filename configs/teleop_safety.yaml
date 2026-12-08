@@ -1,0 +1,73 @@
+# Teleop safety envelope, read by scripts/teleop_config.py.
+# Metres in each arm's shoulder frame: z = 0 at shoulder height, z < 0 below it.
+# These are the numbers for our table. Measure yours and replace them (guide, Stage 3).
+
+arms:
+  left:
+    x:
+    - -0.25
+    - 0.25
+    y:
+    - 0.05
+    - 0.35
+    z:
+    - 0.061
+    - 0.35
+    max_reach_m: 0.235
+  right:
+    x:
+    - -0.25
+    - 0.25
+    y:
+    - 0.05
+    - 0.35
+    z:
+    - 0.065
+    - 0.35
+    max_reach_m: 0.235
+    gripper_len_m: 0.1179
+    min_wrist_clearance_m: 0.05
+home_pose:
+  z: 0.17
+  x: 0.0
+  y: 0.15
+motion:
+  max_step_m: 0.01
+  scale: 0.6
+  smoothing: 0.3
+  max_wrist_step_deg: 5.0
+  max_wrist_roll_deg: 90.0
+  max_wrist_flex_deg: 90.0
+head:
+  default_mode: MANUAL
+  vr_follow:
+    gain_pan: 8.0
+    gain_tilt: 8.0
+    deadzone_deg: 2.0
+    smoothing: 0.25
+    max_counts_per_tick: 40
+runtime_safe:
+- arms.*.x
+- arms.*.y
+- arms.*.z
+- arms.*.max_reach_m
+- motion.smoothing
+- head.default_mode
+- head.vr_follow.gain_pan
+- head.vr_follow.gain_tilt
+- head.vr_follow.deadzone_deg
+- head.vr_follow.smoothing
+vr_mapping:
+  forward_gain: 0.5
+  height_gain: 0.5
+  pan_deg_per_m: 184
+  pitch_gain: 1.0
+  roll_gain: 1.0
+  pitch_offset_deg: 0.0
+  absolute_position: 1.0
+  arms: 0.0
+  max_pan_deg: 60.0
+  gripper_open_deg: 65.0
+  gripper_closed_deg: -60.0
+  pan_sign_left: 1
+  pan_sign_right: 1
